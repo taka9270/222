@@ -11,7 +11,6 @@
     --primary: #1d6fa5;
     --primary-dark: #145078;
     --accent: #d97706;
-    --success: #27ae60;
     --text: #2c3e50;
     --border: #dce4ec;
   }
@@ -33,14 +32,14 @@
     margin: 0 0 4px;
     color: var(--primary-dark);
   }
-  /* モード切り替えタブ */
+
+  /* タブバー */
   .tab-bar {
     max-width: 1000px;
     margin: 0 auto 14px;
     display: flex;
     gap: 8px;
     border-bottom: 2px solid #cbd5e1;
-    padding-bottom: 0;
   }
   .tab-btn {
     flex: 1;
@@ -54,7 +53,7 @@
     background: #e2e8f0;
     color: #475569;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background 0.15s, color 0.15s;
     margin-bottom: -2px;
   }
   .tab-btn:hover {
@@ -71,24 +70,22 @@
     color: #b45309;
   }
 
-  /* 銀メダル課題タブ用のストーリー枠 */
+  /* 銀メダル課題用ストーリー枠 */
   .mission-card {
     max-width: 1000px;
     margin: 0 auto 14px;
     background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
     border: 2px solid #f59e0b;
-    border-left: 8px solid #d97706;
+    border-left: 8px solid var(--accent);
     border-radius: 10px;
     padding: 12px 16px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
     display: none;
   }
-  .mission-card.visible {
-    display: block;
-  }
+  .mission-card.visible { display: block; }
   .mission-badge {
     display: inline-block;
-    background: #d97706;
+    background: var(--accent);
     color: #fff;
     font-size: 0.78rem;
     font-weight: bold;
@@ -107,6 +104,7 @@
     color: #374151;
   }
 
+  /* メインレイアウト */
   .container {
     max-width: 1000px;
     margin: 0 auto;
@@ -123,7 +121,7 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
   }
   .controls {
     display: flex;
@@ -137,9 +135,8 @@
     align-items: center;
     gap: 6px;
   }
-  .size-control-group.hidden {
-    display: none;
-  }
+  .size-control-group.hidden { display: none; }
+
   select, button.action-btn, button.reset-btn {
     font-size: 0.95rem;
     padding: 7px 11px;
@@ -169,6 +166,8 @@
     margin-bottom: 10px;
     font-weight: bold;
   }
+
+  /* キャンバス */
   canvas#labCanvas {
     width: 100%;
     height: auto;
@@ -210,15 +209,25 @@
     margin: 0;
     font-size: 0.85rem;
   }
+
+  /* 記録・計算フォーム */
   .record-section h2 {
     font-size: 1.1rem;
     margin: 0 0 12px;
     border-bottom: 2px solid var(--primary);
     padding-bottom: 4px;
   }
-  .form-group {
-    margin-bottom: 11px;
+  .formula-box {
+    background: #fff9e6;
+    border: 1px solid #f5d77f;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: bold;
   }
+  .form-group { margin-bottom: 11px; }
   .form-group label {
     display: block;
     font-size: 0.9rem;
@@ -284,16 +293,6 @@
     font-size: 1.1rem;
     color: var(--primary-dark);
   }
-  .formula-box {
-    background: #fff9e6;
-    border: 1px solid #f5d77f;
-    padding: 9px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    margin-bottom: 12px;
-    text-align: center;
-    font-weight: bold;
-  }
   .result-area {
     margin-top: 12px;
     padding: 12px;
@@ -322,9 +321,7 @@
     padding: 6px 8px;
     text-align: center;
   }
-  table.ref-table th {
-    background: #eef2f5;
-  }
+  table.ref-table th { background: #eef2f5; }
 </style>
 </head>
 <body>
@@ -333,13 +330,11 @@
   <h1>🧪 中1理科：密度の測定シミュレーター</h1>
 </header>
 
-<!-- 上部切り替えタブ -->
 <nav class="tab-bar" role="tablist">
   <button class="tab-btn active" id="tabLab" role="tab" aria-selected="true">🧪 密度の測定実験</button>
   <button class="tab-btn medal-tab" id="tabMedal" role="tab" aria-selected="false">🏅 課題：この銀メダルは本物？</button>
 </nav>
 
-<!-- 「この銀メダルは本物？」タブ選択時のみ表示される課題文 -->
 <section class="mission-card" id="missionCard">
   <span class="mission-badge">学ぶ前にトライ！ 教科書の課題</span>
   <h2>🏅 この銀メダルは本物？</h2>
@@ -369,7 +364,7 @@
       <button class="reset-btn" id="btnReset">もどす</button>
     </div>
 
-    <div class="drag-hint" id="dragHint">💡 金属をマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！</div>
+    <div class="drag-hint" id="dragHint"></div>
 
     <canvas id="labCanvas" width="520" height="340"></canvas>
 
@@ -473,8 +468,29 @@
 </div>
 
 <script>
-(function() {
-  const materials = {
+(() => {
+  // === 1. 定数・マスターデータ ===
+  const CONFIG = {
+    INITIAL_WATER: 20.0,
+    MAX_CYLINDER_VOL: 50.0,
+    MEDAL_FIXED_VOL: 10.0,
+    POS: {
+      table:    { x: 85,  y: 290 },
+      scale:    { x: 240, y: 232 },
+      cylinder: { x: 410, y: 280 }
+    },
+    DROP_ZONES: [
+      { id: "scale",    xMin: 175, xMax: 305, yMin: 140, yMax: 265 },
+      { id: "cylinder", xMin: 355, xMax: 465, yMin: 20,  yMax: 290 },
+      { id: "table",    xMin: 20,  xMax: 150, yMin: 180, yMax: 300 }
+    ],
+    GUIDES: [
+      { zone: "scale",    label: "てんびんにのせる", lx: 240, ly: 158, rx: 180, ry: 165, rw: 120, rh: 65,  color: "#27ae60", bg: "rgba(39, 174, 96, 0.15)",  text: "#1e8449" },
+      { zone: "cylinder", label: "水に入れる",       lx: 410, ly: 28,  rx: 370, ry: 35,  rw: 80,  rh: 245, color: "#2980b9", bg: "rgba(41, 128, 185, 0.15)", text: "#1f618d" }
+    ]
+  };
+
+  const MATERIALS = {
     al:         { group: "lab",   name: "アルミニウム", shape: "block", density: 2.70,  color: "#bdc3c7", stroke: "#7f8c8d", realName: "アルミニウム" },
     fe:         { group: "lab",   name: "鉄",          shape: "block", density: 7.87,  color: "#566573", stroke: "#2c3e50", realName: "鉄" },
     cu:         { group: "lab",   name: "銅",          shape: "block", density: 8.96,  color: "#d35400", stroke: "#873600", realName: "銅" },
@@ -484,23 +500,41 @@
     medal_fake: { group: "medal", name: "銀メダルB",   shape: "medal", density: 2.70,  color: "#d5dbdb", stroke: "#5d6d7e", realName: "アルミニウム（銀メッキの偽物）" }
   };
 
-  const POS = {
-    table:    { x: 85,  y: 290 },
-    scale:    { x: 240, y: 232 },
-    cylinder: { x: 410, y: 280 }
+  // === 2. DOM要素の集約 ===
+  const DOM = {
+    labCanvas:        document.getElementById("labCanvas"),
+    zoomCanvas:       document.getElementById("zoomCanvas"),
+    tabLab:           document.getElementById("tabLab"),
+    tabMedal:         document.getElementById("tabMedal"),
+    missionCard:      document.getElementById("missionCard"),
+    dragHint:         document.getElementById("dragHint"),
+    matSelect:        document.getElementById("materialSelect"),
+    sizeControlGroup: document.getElementById("sizeControlGroup"),
+    sizeSelect:       document.getElementById("sizeSelect"),
+    btnScale:         document.getElementById("btnScale"),
+    btnCylinder:      document.getElementById("btnCylinder"),
+    btnReset:         document.getElementById("btnReset"),
+    btnCheck:         document.getElementById("btnCheck"),
+    inMass:           document.getElementById("inMass"),
+    inVolAfter:       document.getElementById("inVolAfter"),
+    inVolObj:         document.getElementById("inVolObj"),
+    inDensity:        document.getElementById("inDensity"),
+    dispPairMass:     document.getElementById("dispPairMass"),
+    dispPairVol:      document.getElementById("dispPairVol"),
+    resultArea:       document.getElementById("resultArea")
   };
 
-  const INITIAL_WATER = 20.0;
-  const MAX_CYLINDER_VOL = 50.0;
-  const MEDAL_FIXED_VOL = 10.0;
+  const ctx = DOM.labCanvas.getContext("2d");
+  const zCtx = DOM.zoomCanvas.getContext("2d");
 
-  let state = {
-    mode: "lab", // 'lab' | 'medal'
+  // === 3. アプリケーション状態 ===
+  const state = {
+    mode: "lab",
     matKey: "al",
     volume: 10.0,
     location: "table",
-    blockX: POS.table.x,
-    blockY: POS.table.y,
+    blockX: CONFIG.POS.table.x,
+    blockY: CONFIG.POS.table.y,
     isDragging: false,
     isHoveringBlock: false,
     pointerX: 0,
@@ -508,125 +542,113 @@
     dragOffsetX: 0,
     dragOffsetY: 0,
     hoverZone: null,
-    currentWater: INITIAL_WATER,
-    targetWater: INITIAL_WATER
+    currentWater: CONFIG.INITIAL_WATER,
+    targetWater: CONFIG.INITIAL_WATER
   };
 
-  const labCanvas = document.getElementById("labCanvas");
-  const ctx = labCanvas.getContext("2d");
-  const zoomCanvas = document.getElementById("zoomCanvas");
-  const zCtx = zoomCanvas.getContext("2d");
+  // === 4. ロジック・計算ヘルパー ===
+  const getBlockSize = () => 24 + (state.volume - 6) * 0.9;
+  const getTrueMass = () => Math.round(MATERIALS[state.matKey].density * state.volume * 10) / 10;
 
-  const tabLab = document.getElementById("tabLab");
-  const tabMedal = document.getElementById("tabMedal");
-  const missionCard = document.getElementById("missionCard");
-  const dragHint = document.getElementById("dragHint");
-
-  const matSelect = document.getElementById("materialSelect");
-  const sizeControlGroup = document.getElementById("sizeControlGroup");
-  const sizeSelect = document.getElementById("sizeSelect");
-  const resultArea = document.getElementById("resultArea");
-
-  const inMassEl = document.getElementById("inMass");
-  const inVolAfterEl = document.getElementById("inVolAfter");
-  const inVolObjEl = document.getElementById("inVolObj");
-  const inDensityEl = document.getElementById("inDensity");
-  const dispPairMass = document.getElementById("dispPairMass");
-  const dispPairVol = document.getElementById("dispPairVol");
-
-  function updatePairDisplay() {
-    const mVal = parseFloat(inMassEl.value);
-    const vVal = parseFloat(inVolObjEl.value);
-    dispPairMass.textContent = isNaN(mVal) ? "— g" : `${mVal.toFixed(1)} g`;
-    dispPairVol.textContent = isNaN(vVal) ? "— cm³" : `${vVal.toFixed(1)} cm³`;
+  function syncPairDisplay() {
+    const mVal = parseFloat(DOM.inMass.value);
+    const vVal = parseFloat(DOM.inVolObj.value);
+    DOM.dispPairMass.textContent = isNaN(mVal) ? "— g" : `${mVal.toFixed(1)} g`;
+    DOM.dispPairVol.textContent  = isNaN(vVal) ? "— cm³" : `${vVal.toFixed(1)} cm³`;
   }
 
-  inMassEl.addEventListener("input", updatePairDisplay);
-  inVolObjEl.addEventListener("input", updatePairDisplay);
-
-  function clearInputs() {
-    inMassEl.value = "";
-    inVolAfterEl.value = "";
-    inVolObjEl.value = "";
-    inDensityEl.value = "";
-    updatePairDisplay();
-    resultArea.style.display = "none";
+  function resetForm() {
+    [DOM.inMass, DOM.inVolAfter, DOM.inVolObj, DOM.inDensity].forEach(el => { el.value = ""; });
+    syncPairDisplay();
+    DOM.resultArea.style.display = "none";
   }
 
-  // モード（タブ）切り替え処理
+  function setObjectLocation(newLoc) {
+    state.matKey = DOM.matSelect.value;
+    state.volume = (state.mode === "medal") ? CONFIG.MEDAL_FIXED_VOL : parseFloat(DOM.sizeSelect.value);
+    state.location = newLoc;
+    state.blockX = CONFIG.POS[newLoc].x;
+    state.blockY = CONFIG.POS[newLoc].y;
+    state.targetWater = (newLoc === "cylinder") ? (CONFIG.INITIAL_WATER + state.volume) : CONFIG.INITIAL_WATER;
+    DOM.resultArea.style.display = "none";
+  }
+
   function switchMode(newMode) {
     state.mode = newMode;
     const isMedal = (newMode === "medal");
 
-    tabLab.classList.toggle("active", !isMedal);
-    tabLab.setAttribute("aria-selected", String(!isMedal));
-    tabMedal.classList.toggle("active", isMedal);
-    tabMedal.setAttribute("aria-selected", String(isMedal));
+    DOM.tabLab.classList.toggle("active", !isMedal);
+    DOM.tabLab.setAttribute("aria-selected", String(!isMedal));
+    DOM.tabMedal.classList.toggle("active", isMedal);
+    DOM.tabMedal.setAttribute("aria-selected", String(isMedal));
 
-    missionCard.classList.toggle("visible", isMedal);
-    // メダル問題では大きさ選択UIを非表示にする
-    sizeControlGroup.classList.toggle("hidden", isMedal);
+    DOM.missionCard.classList.toggle("visible", isMedal);
+    DOM.sizeControlGroup.classList.toggle("hidden", isMedal);
 
-    dragHint.textContent = isMedal
-      ? "💡 銀メダルをマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！"
-      : "💡 金属をマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！";
+    const targetLabel = isMedal ? "銀メダル" : "金属";
+    DOM.dragHint.textContent = `💡 ${targetLabel}をマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！`;
 
-    matSelect.innerHTML = "";
-    Object.keys(materials).forEach((key) => {
-      if (materials[key].group === newMode) {
-        const opt = document.createElement("option");
-        opt.value = key;
-        opt.textContent = materials[key].name;
-        matSelect.appendChild(opt);
-      }
-    });
+    DOM.matSelect.innerHTML = Object.entries(MATERIALS)
+      .filter(([, mat]) => mat.group === newMode)
+      .map(([key, mat]) => `<option value="${key}">${mat.name}</option>`)
+      .join("");
 
-    clearInputs();
-    setLocation("table");
+    resetForm();
+    setObjectLocation("table");
   }
 
-  tabLab.addEventListener("click", () => switchMode("lab"));
-  tabMedal.addEventListener("click", () => switchMode("medal"));
+  // === 5. 答え合わせ処理 ===
+  function checkAnswers() {
+    const uMass  = parseFloat(DOM.inMass.value);
+    const uAfter = parseFloat(DOM.inVolAfter.value);
+    const uObj   = parseFloat(DOM.inVolObj.value);
+    const uDens  = parseFloat(DOM.inDensity.value);
 
-  function getBlockSize() {
-    return 24 + (state.volume - 6) * 0.9;
+    if ([uMass, uAfter, uObj, uDens].some(isNaN)) {
+      showResult(false, "1・3・4・6のすべての項目に数値を入力してから「答え合わせ」を押してね！");
+      return;
+    }
+
+    const trueMass  = getTrueMass();
+    const trueAfter = CONFIG.INITIAL_WATER + state.volume;
+    const trueObj   = state.volume;
+    const trueDens  = Math.round((trueMass / trueObj) * 100) / 100;
+    const mat       = MATERIALS[state.matKey];
+
+    const checks = [
+      { ok: Math.abs(uMass - trueMass) <= 0.2,   hint: `・1番：質量は電子てんびんにのせて確認しよう（正解：${trueMass.toFixed(1)} g）` },
+      { ok: Math.abs(uAfter - trueAfter) <= 0.2, hint: `・3番：入れた後の水面の目盛りを拡大図でよく見よう（正解：${trueAfter.toFixed(1)} mL）` },
+      { ok: Math.abs(uObj - trueObj) <= 0.2,     hint: `・4番：物体の体積は「入れた後(${trueAfter.toFixed(1)}) − 入れる前(20.0)」だよ（正解：${trueObj.toFixed(1)} cm³）` },
+      { ok: Math.abs(uDens - trueDens) <= 0.05,  hint: `・6番：5番に並んだ「質量 ÷ 体積」を計算しよう（正解：${trueDens.toFixed(2)} g/cm³）` }
+    ];
+
+    const failedHints = checks.filter(c => !c.ok).map(c => c.hint);
+
+    if (failedHints.length === 0) {
+      showResult(true, `<strong>🎉 大正解！完璧です！</strong><br>
+        式：${trueMass.toFixed(1)} g ÷ ${trueObj.toFixed(1)} cm³ ＝ <strong>${trueDens.toFixed(2)} g/cm³</strong><br>
+        表の密度と比べると、正体は<strong>「${mat.realName}」</strong>だとわかるね！`);
+    } else {
+      showResult(false, `<strong>惜しい！ここを見直してみよう：</strong><br>${failedHints.join("<br>")}`);
+    }
   }
 
-  function getMass() {
-    return Math.round(materials[state.matKey].density * state.volume * 10) / 10;
+  function showResult(isSuccess, html) {
+    DOM.resultArea.className = `result-area ${isSuccess ? "result-ok" : "result-ng"}`;
+    DOM.resultArea.innerHTML = html;
+    DOM.resultArea.style.display = "block";
   }
 
-  function setLocation(newLoc) {
-    state.matKey = matSelect.value;
-    // メダルモード時は体積を固定値にし、実験モード時は選択値を反映
-    state.volume = (state.mode === "medal") ? MEDAL_FIXED_VOL : parseFloat(sizeSelect.value);
-    state.location = newLoc;
-    state.blockX = POS[newLoc].x;
-    state.blockY = POS[newLoc].y;
-    state.targetWater = (newLoc === "cylinder") ? (INITIAL_WATER + state.volume) : INITIAL_WATER;
-    resultArea.style.display = "none";
-  }
-
-  matSelect.addEventListener("change", () => setLocation("table"));
-  sizeSelect.addEventListener("change", () => setLocation("table"));
-  document.getElementById("btnScale").addEventListener("click", () => setLocation("scale"));
-  document.getElementById("btnCylinder").addEventListener("click", () => setLocation("cylinder"));
-  document.getElementById("btnReset").addEventListener("click", () => {
-    setLocation("table");
-    clearInputs();
-  });
-
+  // === 6. ドラッグ＆ドロップ制御 ===
   function getCanvasCoords(e) {
-    const rect = labCanvas.getBoundingClientRect();
-    const scaleX = labCanvas.width / rect.width;
-    const scaleY = labCanvas.height / rect.height;
+    const rect = DOM.labCanvas.getBoundingClientRect();
     return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY
+      x: (e.clientX - rect.left) * (DOM.labCanvas.width / rect.width),
+      y: (e.clientY - rect.top) * (DOM.labCanvas.height / rect.height)
     };
   }
 
-  function isPointOnBlock(px, py) {
+  function isPointOnObject(px, py) {
     const size = getBlockSize();
     const pad = 12;
     return (
@@ -638,122 +660,164 @@
   }
 
   function detectDropZone(cx, cy) {
-    if (cx >= 175 && cx <= 305 && cy >= 140 && cy <= 265) {
-      return "scale";
-    }
-    if (cx >= 355 && cx <= 465 && cy >= 20 && cy <= 290) {
-      return "cylinder";
-    }
-    if (cx >= 20 && cx <= 150 && cy >= 180 && cy <= 300) {
-      return "table";
-    }
-    return null;
+    const found = CONFIG.DROP_ZONES.find(z => cx >= z.xMin && cx <= z.xMax && cy >= z.yMin && cy <= z.yMax);
+    return found ? found.id : null;
   }
 
-  labCanvas.addEventListener("pointerdown", (e) => {
+  function handlePointerDown(e) {
     const pt = getCanvasCoords(e);
     state.pointerX = pt.x;
     state.pointerY = pt.y;
 
-    if (isPointOnBlock(pt.x, pt.y)) {
-      state.isDragging = true;
-      state.dragOffsetX = pt.x - state.blockX;
-      state.dragOffsetY = pt.y - state.blockY;
-      state.location = "dragging";
-      state.targetWater = INITIAL_WATER;
-      labCanvas.classList.add("dragging");
-      labCanvas.setPointerCapture(e.pointerId);
-    }
-  });
+    if (!isPointOnObject(pt.x, pt.y)) return;
 
-  labCanvas.addEventListener("pointermove", (e) => {
+    state.isDragging = true;
+    state.dragOffsetX = pt.x - state.blockX;
+    state.dragOffsetY = pt.y - state.blockY;
+    state.location = "dragging";
+    state.targetWater = CONFIG.INITIAL_WATER;
+    DOM.labCanvas.classList.add("dragging");
+    DOM.labCanvas.setPointerCapture(e.pointerId);
+  }
+
+  function handlePointerMove(e) {
     const pt = getCanvasCoords(e);
     state.pointerX = pt.x;
     state.pointerY = pt.y;
 
     if (!state.isDragging) {
-      state.isHoveringBlock = isPointOnBlock(pt.x, pt.y);
-      if (state.isHoveringBlock) {
-        labCanvas.classList.add("can-grab");
-      } else {
-        labCanvas.classList.remove("can-grab");
-      }
+      state.isHoveringBlock = isPointOnObject(pt.x, pt.y);
+      DOM.labCanvas.classList.toggle("can-grab", state.isHoveringBlock);
       return;
     }
 
     const size = getBlockSize();
-    state.blockX = Math.max(size / 2 + 5, Math.min(labCanvas.width - size / 2 - 5, pt.x - state.dragOffsetX));
-    state.blockY = Math.max(size + 26, Math.min(labCanvas.height - 5, pt.y - state.dragOffsetY));
+    state.blockX = Math.max(size / 2 + 5, Math.min(DOM.labCanvas.width - size / 2 - 5, pt.x - state.dragOffsetX));
+    state.blockY = Math.max(size + 26, Math.min(DOM.labCanvas.height - 5, pt.y - state.dragOffsetY));
+    state.hoverZone = detectDropZone(state.blockX, state.blockY - size / 2);
+  }
 
-    const centerY = state.blockY - size / 2;
-    state.hoverZone = detectDropZone(state.blockX, centerY);
-  });
-
-  function endDrag(e) {
+  function handlePointerEnd(e) {
     if (!state.isDragging) return;
     state.isDragging = false;
-    labCanvas.classList.remove("dragging");
-    if (e && e.pointerId) {
-      labCanvas.releasePointerCapture(e.pointerId);
-    }
+    DOM.labCanvas.classList.remove("dragging");
+    if (e && e.pointerId) DOM.labCanvas.releasePointerCapture(e.pointerId);
 
     const dest = state.hoverZone || "table";
     state.hoverZone = null;
-    setLocation(dest);
+    setObjectLocation(dest);
   }
 
-  labCanvas.addEventListener("pointerup", endDrag);
-  labCanvas.addEventListener("pointercancel", endDrag);
-  labCanvas.addEventListener("pointerleave", () => {
-    state.isHoveringBlock = false;
-    labCanvas.classList.remove("can-grab");
-  });
+  // === 7. キャンバス描画関数群 ===
+  function drawTableAndGuides() {
+    ctx.fillStyle = "#d5dbdb";
+    ctx.fillRect(0, 290, DOM.labCanvas.width, 50);
+    ctx.strokeStyle = "#aeb6bf";
+    ctx.beginPath();
+    ctx.moveTo(0, 290);
+    ctx.lineTo(DOM.labCanvas.width, 290);
+    ctx.stroke();
 
-  // 答え合わせ
-  document.getElementById("btnCheck").addEventListener("click", () => {
-    const uMass = parseFloat(inMassEl.value);
-    const uAfter = parseFloat(inVolAfterEl.value);
-    const uObj = parseFloat(inVolObjEl.value);
-    const uDens = parseFloat(inDensityEl.value);
+    ctx.fillStyle = "#555";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("作業台（ここに戻す）", CONFIG.POS.table.x, 310);
 
-    const trueMass = getMass();
-    const trueAfter = INITIAL_WATER + state.volume;
-    const trueObj = state.volume;
-    const trueDens = Math.round((trueMass / trueObj) * 100) / 100;
-    const mat = materials[state.matKey];
+    if (!state.isDragging) return;
 
-    if (isNaN(uMass) || isNaN(uAfter) || isNaN(uObj) || isNaN(uDens)) {
-      resultArea.className = "result-area result-ng";
-      resultArea.innerHTML = "1・3・4・6のすべての項目に数値を入力してから「答え合わせ」を押してね！";
-      resultArea.style.display = "block";
-      return;
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+
+    CONFIG.GUIDES.forEach(g => {
+      const active = (state.hoverZone === g.zone);
+      ctx.strokeStyle = active ? g.color : "#7f8c8d";
+      ctx.fillStyle   = active ? g.bg    : "rgba(127, 140, 141, 0.06)";
+      ctx.beginPath();
+      ctx.roundRect(g.rx, g.ry, g.rw, g.rh, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = active ? g.text : "#333";
+      ctx.fillText(g.label, g.lx, g.ly);
+    });
+    ctx.restore();
+  }
+
+  function drawScale() {
+    const sx = CONFIG.POS.scale.x;
+    const sy = 290;
+
+    ctx.fillStyle = "#95a5a6";
+    ctx.fillRect(sx - 55, sy - 58, 110, 8);
+    ctx.fillStyle = "#7f8c8d";
+    ctx.fillRect(sx - 15, sy - 50, 30, 10);
+
+    ctx.fillStyle = "#ecf0f1";
+    ctx.strokeStyle = "#bdc3c7";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(sx - 65, sy - 40, 130, 40, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#1e272e";
+    ctx.fillRect(sx - 45, sy - 30, 90, 22);
+    ctx.fillStyle = "#2ecc71";
+    ctx.font = "bold 15px monospace";
+    ctx.textAlign = "right";
+    const dispMass = (state.location === "scale") ? getTrueMass().toFixed(1) : "0.0";
+    ctx.fillText(`${dispMass} g`, sx + 38, sy - 14);
+  }
+
+  function drawCylinder() {
+    const cx = CONFIG.POS.cylinder.x;
+    const bottom = 282, w = 56, h = 230;
+    const top = bottom - h;
+    const usableH = h - 20;
+
+    // 水の描画
+    const waterH = (state.currentWater / CONFIG.MAX_CYLINDER_VOL) * usableH;
+    const waterY = bottom - waterH;
+    ctx.fillStyle = "rgba(52, 152, 219, 0.35)";
+    ctx.fillRect(cx - w / 2 + 2, waterY, w - 4, waterH);
+
+    // メニスカス線
+    ctx.strokeStyle = "#2980b9";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - w / 2 + 2, waterY);
+    ctx.quadraticCurveTo(cx, waterY + 4, cx + w / 2 - 2, waterY);
+    ctx.stroke();
+
+    // ガラス筒と台座
+    ctx.strokeStyle = "#5d6d7e";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(cx - w / 2, top, w, h);
+    ctx.fillStyle = "#85929e";
+    ctx.fillRect(cx - 42, bottom, 84, 8);
+
+    // 50mL目盛り
+    ctx.fillStyle = "#2c3e50";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "left";
+    for (let v = 5; v <= CONFIG.MAX_CYLINDER_VOL; v += 5) {
+      const y = bottom - (v / CONFIG.MAX_CYLINDER_VOL) * usableH;
+      const isTen = (v % 10 === 0);
+      ctx.beginPath();
+      ctx.moveTo(cx - w / 2, y);
+      ctx.lineTo(cx - w / 2 + (isTen ? 13 : 7), y);
+      ctx.stroke();
+      if (isTen) ctx.fillText(`${v}mL`, cx - w / 2 + 15, y + 3);
     }
+  }
 
-    const okMass = Math.abs(uMass - trueMass) <= 0.2;
-    const okAfter = Math.abs(uAfter - trueAfter) <= 0.2;
-    const okObj = Math.abs(uObj - trueObj) <= 0.2;
-    const okDens = Math.abs(uDens - trueDens) <= 0.05;
-
-    if (okMass && okAfter && okObj && okDens) {
-      resultArea.className = "result-area result-ok";
-      resultArea.innerHTML = `<strong>🎉 大正解！完璧です！</strong><br>
-        式：${trueMass.toFixed(1)} g ÷ ${trueObj.toFixed(1)} cm³ ＝ <strong>${trueDens.toFixed(2)} g/cm³</strong><br>
-        表の密度と比べると、正体は<strong>「${mat.realName}」</strong>だとわかるね！`;
-    } else {
-      let hints = [];
-      if (!okMass) hints.push(`・1番：質量は電子てんびんにのせて確認しよう（正解：${trueMass.toFixed(1)} g）`);
-      if (!okAfter) hints.push(`・3番：入れた後の水面の目盛りを拡大図でよく見よう（正解：${trueAfter.toFixed(1)} mL）`);
-      if (!okObj) hints.push(`・4番：物体の体積は「入れた後(${trueAfter.toFixed(1)}) − 入れる前(20.0)」だよ（正解：${trueObj.toFixed(1)} cm³）`);
-      if (!okDens) hints.push(`・6番：5番に並んだ「質量 ÷ 体積」を計算しよう（正解：${trueDens.toFixed(2)} g/cm³）`);
-      resultArea.className = "result-area result-ng";
-      resultArea.innerHTML = `<strong>惜しい！ここを見直してみよう：</strong><br>${hints.join("<br>")}`;
-    }
-    resultArea.style.display = "block";
-  });
-
-  function drawObject(x, y, mat) {
+  function drawObjectAndLabel(x, y, mat) {
     const size = getBlockSize();
     ctx.save();
+
     if (state.isDragging) {
       ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
       ctx.shadowBlur = 10;
@@ -767,10 +831,8 @@
       ctx.strokeStyle = "#e74c3c";
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(x - 5, cy - r + 2);
-      ctx.lineTo(x - 8, cy - r - 6);
-      ctx.moveTo(x + 5, cy - r + 2);
-      ctx.lineTo(x + 8, cy - r - 6);
+      ctx.moveTo(x - 5, cy - r + 2); ctx.lineTo(x - 8, cy - r - 6);
+      ctx.moveTo(x + 5, cy - r + 2); ctx.lineTo(x + 8, cy - r - 6);
       ctx.stroke();
 
       ctx.fillStyle = mat.color;
@@ -799,10 +861,9 @@
 
     ctx.shadowColor = "transparent";
 
-    const labelText = mat.name;
+    // 上部高コントラストラベル
     ctx.font = "bold 12px sans-serif";
-    const textW = ctx.measureText(labelText).width;
-    const badgeW = textW + 12;
+    const badgeW = ctx.measureText(mat.name).width + 12;
     const badgeH = 20;
     const badgeX = x - badgeW / 2;
     const badgeY = y - size - badgeH - 8;
@@ -818,7 +879,7 @@
     ctx.fillStyle = "#1a252f";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(labelText, x, badgeY + badgeH / 2 + 1);
+    ctx.fillText(mat.name, x, badgeY + badgeH / 2 + 1);
 
     ctx.restore();
   }
@@ -826,7 +887,6 @@
   function drawHandCursor(x, y, isGrabbing) {
     ctx.save();
     ctx.translate(x, y);
-
     ctx.strokeStyle = "#111111";
     ctx.lineWidth = 2.2;
     ctx.lineJoin = "round";
@@ -839,17 +899,14 @@
       ctx.fill();
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(-5, -8); ctx.lineTo(-5, 0);
-      ctx.moveTo(0, -8);  ctx.lineTo(0, 0);
-      ctx.moveTo(5, -8);  ctx.lineTo(5, 0);
+      [-5, 0, 5].forEach(fx => { ctx.moveTo(fx, -8); ctx.lineTo(fx, 0); });
       ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
       ctx.stroke();
     } else {
       ctx.roundRect(-9, -2, 18, 13, 5);
       ctx.fill();
       ctx.stroke();
-      const fingers = [-7, -2.5, 2, 6.5];
-      fingers.forEach((fx) => {
+      [-7, -2.5, 2, 6.5].forEach(fx => {
         ctx.beginPath();
         ctx.roundRect(fx - 2, -12, 4, 11, 2);
         ctx.fill();
@@ -863,133 +920,14 @@
     ctx.restore();
   }
 
-  function drawDropGuides() {
-    if (!state.isDragging) return;
-
-    ctx.save();
-    ctx.setLineDash([5, 4]);
-    ctx.lineWidth = 2;
-
-    const isScaleHover = (state.hoverZone === "scale");
-    ctx.strokeStyle = isScaleHover ? "#27ae60" : "#7f8c8d";
-    ctx.fillStyle = isScaleHover ? "rgba(39, 174, 96, 0.15)" : "rgba(127, 140, 141, 0.06)";
-    ctx.beginPath();
-    ctx.roundRect(180, 165, 120, 65, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = isScaleHover ? "#1e8449" : "#333";
-    ctx.font = "bold 11px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("てんびんにのせる", 240, 158);
-
-    const isCylHover = (state.hoverZone === "cylinder");
-    ctx.strokeStyle = isCylHover ? "#2980b9" : "#7f8c8d";
-    ctx.fillStyle = isCylHover ? "rgba(41, 128, 185, 0.15)" : "rgba(127, 140, 141, 0.06)";
-    ctx.beginPath();
-    ctx.roundRect(370, 35, 80, 245, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = isCylHover ? "#1f618d" : "#333";
-    ctx.fillText("水に入れる", 410, 28);
-
-    ctx.restore();
-  }
-
-  function drawLab() {
-    ctx.clearRect(0, 0, labCanvas.width, labCanvas.height);
-
-    ctx.fillStyle = "#d5dbdb";
-    ctx.fillRect(0, 290, labCanvas.width, 50);
-    ctx.strokeStyle = "#aeb6bf";
-    ctx.beginPath();
-    ctx.moveTo(0, 290);
-    ctx.lineTo(labCanvas.width, 290);
-    ctx.stroke();
-
-    drawDropGuides();
-
-    // 1. 電子てんびん
-    const scaleX = 240, scaleY = 290;
-    ctx.fillStyle = "#95a5a6";
-    ctx.fillRect(scaleX - 55, scaleY - 58, 110, 8);
-    ctx.fillStyle = "#7f8c8d";
-    ctx.fillRect(scaleX - 15, scaleY - 50, 30, 10);
-    ctx.fillStyle = "#ecf0f1";
-    ctx.strokeStyle = "#bdc3c7";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(scaleX - 65, scaleY - 40, 130, 40, 6);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#1e272e";
-    ctx.fillRect(scaleX - 45, scaleY - 30, 90, 22);
-    ctx.fillStyle = "#2ecc71";
-    ctx.font = "bold 15px monospace";
-    ctx.textAlign = "right";
-    const dispMass = (state.location === "scale") ? getMass().toFixed(1) : "0.0";
-    ctx.fillText(dispMass + " g", scaleX + 38, scaleY - 14);
-
-    // 2. 50mL メスシリンダー
-    const cylX = 410, cylBottom = 282, cylW = 56, cylH = 230;
-    const cylTop = cylBottom - cylH;
-
-    const usableH = cylH - 20;
-    const waterH = (state.currentWater / MAX_CYLINDER_VOL) * usableH;
-    const waterY = cylBottom - waterH;
-    ctx.fillStyle = "rgba(52, 152, 219, 0.35)";
-    ctx.fillRect(cylX - cylW / 2 + 2, waterY, cylW - 4, waterH);
-
-    ctx.strokeStyle = "#2980b9";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cylX - cylW / 2 + 2, waterY);
-    ctx.quadraticCurveTo(cylX, waterY + 4, cylX + cylW / 2 - 2, waterY);
-    ctx.stroke();
-
-    ctx.strokeStyle = "#5d6d7e";
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(cylX - cylW / 2, cylTop, cylW, cylH);
-    ctx.fillStyle = "#85929e";
-    ctx.fillRect(cylX - 42, cylBottom, 84, 8);
-
-    ctx.fillStyle = "#2c3e50";
-    ctx.font = "bold 10px sans-serif";
-    ctx.textAlign = "left";
-    for (let v = 5; v <= MAX_CYLINDER_VOL; v += 5) {
-      const y = cylBottom - (v / MAX_CYLINDER_VOL) * usableH;
-      const isTen = (v % 10 === 0);
-      ctx.beginPath();
-      ctx.moveTo(cylX - cylW / 2, y);
-      ctx.lineTo(cylX - cylW / 2 + (isTen ? 13 : 7), y);
-      ctx.stroke();
-      if (isTen) {
-        ctx.fillText(v + "mL", cylX - cylW / 2 + 15, y + 3);
-      }
-    }
-
-    // 3. 物体とラベル
-    ctx.fillStyle = "#555";
-    ctx.font = "12px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("作業台（ここに戻す）", POS.table.x, 310);
-
-    const mat = materials[state.matKey];
-    drawObject(state.blockX, state.blockY, mat);
-
-    // 4. 黒輪郭のハンドアイコン
-    if (state.isDragging || state.isHoveringBlock) {
-      drawHandCursor(state.pointerX, state.pointerY, state.isDragging);
-    }
-  }
-
   function drawZoom() {
-    const w = zoomCanvas.width, h = zoomCanvas.height;
-    zCtx.clearRect(0, 0, w, h);
-
-    const centerVal = state.currentWater;
-    const pxPerUnit = 16;
+    const w = DOM.zoomCanvas.width;
+    const h = DOM.zoomCanvas.height;
     const midY = h / 2;
+    const pxPerUnit = 16;
+    const centerVal = state.currentWater;
+
+    zCtx.clearRect(0, 0, w, h);
 
     zCtx.fillStyle = "rgba(52, 152, 219, 0.25)";
     zCtx.fillRect(20, midY, w - 40, h - midY);
@@ -1018,7 +956,7 @@
     zCtx.textAlign = "left";
 
     for (let v = minV; v <= maxV; v++) {
-      if (v < 0 || v > MAX_CYLINDER_VOL) continue;
+      if (v < 0 || v > CONFIG.MAX_CYLINDER_VOL) continue;
       const y = midY - (v - centerVal) * pxPerUnit;
       const isMajor = (v % 10 === 0);
       const isMid = (v % 5 === 0);
@@ -1030,9 +968,7 @@
       zCtx.lineTo(20 + tickW, y);
       zCtx.stroke();
 
-      if (isMajor || isMid) {
-        zCtx.fillText(v + " mL", 20 + tickW + 6, y + 4);
-      }
+      if (isMajor || isMid) zCtx.fillText(`${v} mL`, 20 + tickW + 6, y + 4);
     }
 
     zCtx.strokeStyle = "#7f8c8d";
@@ -1040,20 +976,50 @@
     zCtx.strokeRect(20, 0, w - 40, h);
   }
 
-  function animate() {
+  // === 8. メインループ＆イベントバインド ===
+  function renderLoop() {
     const diff = state.targetWater - state.currentWater;
-    if (Math.abs(diff) > 0.05) {
-      state.currentWater += diff * 0.15;
-    } else {
-      state.currentWater = state.targetWater;
+    state.currentWater = (Math.abs(diff) > 0.05) ? state.currentWater + diff * 0.15 : state.targetWater;
+
+    ctx.clearRect(0, 0, DOM.labCanvas.width, DOM.labCanvas.height);
+    drawTableAndGuides();
+    drawScale();
+    drawCylinder();
+    drawObjectAndLabel(state.blockX, state.blockY, MATERIALS[state.matKey]);
+
+    if (state.isDragging || state.isHoveringBlock) {
+      drawHandCursor(state.pointerX, state.pointerY, state.isDragging);
     }
-    drawLab();
+
     drawZoom();
-    requestAnimationFrame(animate);
+    requestAnimationFrame(renderLoop);
   }
 
+  // イベント登録
+  DOM.tabLab.addEventListener("click", () => switchMode("lab"));
+  DOM.tabMedal.addEventListener("click", () => switchMode("medal"));
+  DOM.matSelect.addEventListener("change", () => setObjectLocation("table"));
+  DOM.sizeSelect.addEventListener("change", () => setObjectLocation("table"));
+  DOM.btnScale.addEventListener("click", () => setObjectLocation("scale"));
+  DOM.btnCylinder.addEventListener("click", () => setObjectLocation("cylinder"));
+  DOM.btnReset.addEventListener("click", () => { setObjectLocation("table"); resetForm(); });
+  DOM.btnCheck.addEventListener("click", checkAnswers);
+
+  DOM.inMass.addEventListener("input", syncPairDisplay);
+  DOM.inVolObj.addEventListener("input", syncPairDisplay);
+
+  DOM.labCanvas.addEventListener("pointerdown", handlePointerDown);
+  DOM.labCanvas.addEventListener("pointermove", handlePointerMove);
+  DOM.labCanvas.addEventListener("pointerup", handlePointerEnd);
+  DOM.labCanvas.addEventListener("pointercancel", handlePointerEnd);
+  DOM.labCanvas.addEventListener("pointerleave", () => {
+    state.isHoveringBlock = false;
+    DOM.labCanvas.classList.remove("can-grab");
+  });
+
+  // 起動
   switchMode("lab");
-  animate();
+  renderLoop();
 })();
 </script>
 </body>
