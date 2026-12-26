@@ -2,15 +2,72 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>1年生 物質</title>
+  <style>
+    /* トップページと全く同じデザイン設定 */
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: #f0f7ff;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #0056b3;
+      font-size: 24px;
+      margin-bottom: 30px;
+      border-bottom: 3px solid #0056b3;
+      padding-bottom: 10px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: #007bff;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 18px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    .btn:hover {
+      background-color: #0056b3;
+    }
+    .btn:active {
+      transform: translateY(2px);
+    }
+    /* 「戻る」ボタンだけ少し落ち着いたグレーにしています */
+    .btn-back {
+      background-color: #6c757d;
+      margin-top: 30px;
+      font-size: 16px;
+      padding: 14px;
+    }
+    .btn-back:hover {
+      background-color: #545b62;
+    }
+  </style>
 </head>
 <body>
-  <h1>1年生 物質</h1>
-  <!-- 各シミュレーターへ移動 -->
-  <a href="mitudo.html">密度の計算</a>
-  <a href="mitudo.jikken.html">密度の実験方法</a>
-  
-  <!-- 前のページに戻るリンクがあると生徒に親切です -->
-  <p><a href="index.html">← トップページに戻る</a></p>
+  <div class="container">
+    <h1>1年生 物質</h1>
+    
+    <!-- シミュレーターへのリンク -->
+    <a href="mitsudo_keisan.html" class="btn">密度の計算</a>
+    <a href="mitsudo_jikken.html" class="btn">密度の実験方法</a>
+
+    <!-- トップページに戻るボタン -->
+    <a href="index.html" class="btn btn-back">← トップページに戻る</a>
+  </div>
 </body>
 </html>
