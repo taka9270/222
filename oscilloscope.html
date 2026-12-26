@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>音の性質（シミュレータ・基礎テスト・計算問題 完全統合版）</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      background-color: #f1f5f9;
+      color: #334155;
+      padding: 12px;
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #1e293b;
+      margin-bottom: 10px;
+    }
+
+    /* 3モード選択タブ UI */
+    .tab-navigation {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      max-width: 200px;
+      padding: 10px 8px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: #64748b;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .tab-btn.active {
+      background-color: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* タブコンテンツ制御 */
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* パネル共通スタイル */
+    .monochord-card,
+    .side-controls,
+    .realtime-scope-card,
+    .history-scope-card,
+    .quiz-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    /* 上段：モノコード ＋ コントロール */
+    .top-section {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .monochord-card {
+      flex: 1 1 460px;
+      display: flex;
+      flex-direction: column;
+    }
+    .side-controls {
+      flex: 0 0 270px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .side-controls { flex: 1 1 100%; }
+    }
+
+    .canvas-title {
+      font-weight: bold;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .canvas-title small {
+      color: #64748b;
+      font-weight: normal;
+      font-size: 0.75rem;
+    }
+    canvas {
+      width: 100%;
+      border-radius: 8px;
+      display: block;
+      touch-action: none;
+    }
+    #monochordCanvas {
+      height: 180px;
+      background-color: #fbf8f5;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* サブコントロール（STEP 1, 2） */
+    .control-card-sub {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .control-label-sub {
+      font-weight: bold;
+      font-size: 0.8rem;
+      color: #475569;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .segmented-control {
+      display: flex;
+      background-color: #e2e8f0;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .segment-btn {
+      flex: 1;
+      padding: 6px 0;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #64748b;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .segment-btn.active {
+      background-color: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    /* メイン実験エリア（STEP 3） */
+    .control-card-primary {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid #3b82f6;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 2px 4px rgba(59, 130, 246, 0.15);
+    }
+    .control-label-primary {
+      font-weight: bold;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pluck-btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .pluck-btn {
+      flex: 1;
+      padding: 10px 0;
+      background: linear-gradient(to bottom, #3b82f6, #2563eb);
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1d4ed8, 0 5px 8px rgba(0, 0, 0, 0.2);
+      transition: all 0.08s ease;
+      position: relative;
+      top: 0;
+    }
+    .pluck-btn:hover { background: linear-gradient(to bottom, #60a5fa, #2563eb); }
+    .pluck-btn:active {
+      top: 4px;
+      box-shadow: 0 0 0 #1d4ed8, 0 2px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 下段：オシロスコープ ＋ 比較エリア */
+    .scope-section {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .realtime-scope-card { flex: 1 1 280px; }
+    #scopeCanvas {
+      height: 175px;
+      background-color: #022c22;
+    }
+    .history-scope-card {
+      flex: 2 1 480px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-container {
+      display: flex;
+      gap: 10px;
+      flex-grow: 1;
+      flex-wrap: wrap;
+    }
+    .history-grid {
+      flex: 2 1 320px;
+      display: flex;
+      gap: 8px;
+    }
+    .history-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .history-item-header {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #1e293b;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-header-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hz-badge {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #fde68a;
+    }
+    .history-item-header span.tag {
+      background: #64748b;
+      color: white;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.65rem;
+    }
+    .history-item-header span.tag.latest { background: #ef4444; }
+
+    .history-canvas {
+      height: 125px;
+      background-color: #022c22;
+      border-radius: 4px;
+    }
+    .history-info {
+      font-size: 0.72rem;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    /* 比較パネル */
+    .comparison-panel {
+      flex: 1 1 180px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    .comparison-title {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #166534;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      text-align: center;
+    }
+    .result-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .result-item {
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 5px 8px;
+      border: 1px solid #dcfce7;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .result-label {
+      font-size: 0.65rem;
+      color: #64748b;
+      display: block;
+      margin-bottom: 1px;
+    }
+    .result-value {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .result-value.up { color: #dc2626; }
+    .result-value.down { color: #2563eb; }
+    .result-value.same { color: #475569; }
+
+    .condition-value {
+      font-size: 0.75rem;
+      font-weight: normal;
+      color: #1e293b;
+    }
+    .condition-value.changed {
+      font-weight: bold;
+      color: #b45309;
+      background-color: #fffbeb;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+
+    /* 確認テスト＆計算問題UI 共通 */
+    .quiz-card {
+      max-width: 820px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .quiz-header {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #1e293b;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .quiz-header.calc-header {
+      border-bottom-color: #059669;
+    }
+    .quiz-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .quiz-question {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #1e293b;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .quiz-option-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #334155;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    .quiz-option-label:hover {
+      background: #f1f5f9;
+    }
+    .quiz-option-label input {
+      accent-color: #2563eb;
+    }
+    .quiz-feedback {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .quiz-feedback.correct {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .quiz-feedback.incorrect {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .quiz-btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .submit-btn, .reset-btn {
+      flex: 1;
+      max-width: 220px;
+      padding: 12px 0;
+      font-size: 0.92rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .submit-btn {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+    }
+    .submit-btn.calc-btn {
+      background: #059669;
+      box-shadow: 0 4px 6px rgba(5, 150, 105, 0.2);
+    }
+    .submit-btn:hover { background: #1d4ed8; }
+    .submit-btn.calc-btn:hover { background: #047857; }
+    
+    .reset-btn {
+      background: #64748b;
+      color: white;
+      box-shadow: 0 4px 6px rgba(100, 116, 139, 0.2);
+    }
+    .reset-btn:hover { background: #475569; }
+    .score-summary {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-top: 12px;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>音の大きさと高さ（シミュレータ＆テスト＆計算問題 統合版）</h1>
+
+  <!-- 3モード選択タブUI -->
+  <div class="tab-navigation">
+    <button class="tab-btn active" onclick="switchTab('simulator')">🧪 シミュレータ</button>
+    <button class="tab-btn" onclick="switchTab('quiz')">📝 基礎確認テスト</button>
+    <button class="tab-btn" onclick="switchTab('calc')">🧮 計算問題</button>
+  </div>
+
+  <!-- 【タブ 1】シミュレータ画面 -->
+  <div id="tabSimulator" class="tab-content active">
+    <div class="top-section">
+      <div class="monochord-card">
+        <div class="canvas-title">
+          <span>モノコード</span>
+          <small>※△（ことじ）を動かして弦の長さを調節</small>
+        </div>
+        <canvas id="monochordCanvas"></canvas>
+      </div>
+
+      <div class="side-controls">
+        <div class="control-card-sub">
+          <span class="control-label-sub">⚙️ 1. 弦の張り方</span>
+          <div class="segmented-control">
+            <button type="button" class="segment-btn" data-type="tension" data-value="weak" onclick="setOption('tension', 'weak')">弱い</button>
+            <button type="button" class="segment-btn active" data-type="tension" data-value="strong" onclick="setOption('tension', 'strong')">強い</button>
+          </div>
+        </div>
+
+        <div class="control-card-sub">
+          <span class="control-label-sub">🧵 2. 弦の太さ</span>
+          <div class="segmented-control">
+            <button type="button" class="segment-btn active" data-type="thickness" data-value="thin" onclick="setOption('thickness', 'thin')">細い</button>
+            <button type="button" class="segment-btn" data-type="thickness" data-value="thick" onclick="setOption('thickness', 'thick')">太い</button>
+          </div>
+        </div>
+
+        <div class="control-card-primary">
+          <span class="control-label-primary">🎯 3. はじく強さを選ぶ（実験）</span>
+          <div class="pluck-btn-group">
+            <button class="pluck-btn" onclick="executePluck(0.3)">弱</button>
+            <button class="pluck-btn" onclick="executePluck(0.65)">中</button>
+            <button class="pluck-btn" onclick="executePluck(1.0)">強</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scope-section">
+      <div class="realtime-scope-card">
+        <div class="canvas-title">
+          <span>リアルタイム波形</span>
+          <small style="color:#10b981; font-weight:bold;">● 測定中</small>
+        </div>
+        <canvas id="scopeCanvas"></canvas>
+      </div>
+
+      <div class="history-scope-card">
+        <div class="canvas-title">
+          <span>実験記録（波形の比較）</span>
+        </div>
+        <div class="history-container">
+          <div class="history-grid">
+            <div class="history-item">
+              <div class="history-item-header">
+                <div class="history-header-left">
+                  <span>記録 1</span>
+                  <span id="hzBadge0" class="hz-badge" style="display:none;">- Hz</span>
+                </div>
+                <span class="tag">前回の実験</span>
+              </div>
+              <canvas id="histCanvas0" class="history-canvas"></canvas>
+              <div id="histInfo0" class="history-info">まだ記録はありません</div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-item-header">
+                <div class="history-header-left">
+                  <span>記録 2</span>
+                  <span id="hzBadge1" class="hz-badge" style="display:none;">- Hz</span>
+                </div>
+                <span class="tag latest">最新の実験</span>
+              </div>
+              <canvas id="histCanvas1" class="history-canvas"></canvas>
+              <div id="histInfo1" class="history-info">ボタンを押して実験スタート！</div>
+            </div>
+          </div>
+
+          <div class="comparison-panel">
+            <div class="comparison-title">🔍 記録1 ➔ 記録2 の変化</div>
+            <div class="result-box">
+              <div class="result-item">
+                <span class="result-label">音の大きさ（振幅）</span>
+                <span id="compareAmp" class="result-value same">データ不足</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">音の高さ（振動数）</span>
+                <span id="compareFreq" class="result-value same">データ不足</span>
+              </div>
+              
+              <div class="result-item" style="margin-top: 3px; border-color: #fde68a; background-color: #fffbeb;">
+                <span class="result-label" style="color: #b45309; font-weight: bold;">👉 変えた条件</span>
+                <div id="changedConditions" class="result-value condition-value same">データ不足</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 【タブ 2】基礎確認テスト画面 -->
+  <div id="tabQuiz" class="tab-content">
+    <div class="quiz-card">
+      <div class="quiz-header">
+        <span>📝 基礎確認テスト（全10問）</span>
+      </div>
+      <div id="quizContainer"></div>
+      
+      <div class="quiz-btn-group">
+        <button class="submit-btn" onclick="gradeQuizSet('quiz')">採点する</button>
+        <button class="reset-btn" onclick="resetQuizSet('quiz')">もう一度やり直す 🔄</button>
+      </div>
+      <div id="quizScoreSummary" class="score-summary"></div>
+    </div>
+  </div>
+
+  <!-- 【タブ 3】計算問題画面 -->
+  <div id="tabCalc" class="tab-content">
+    <div class="quiz-card">
+      <div class="quiz-header calc-header">
+        <span>🧮 音の計算問題（全10問）</span>
+      </div>
+      <div id="calcContainer"></div>
+      
+      <div class="quiz-btn-group">
+        <button class="submit-btn calc-btn" onclick="gradeQuizSet('calc')">採点する</button>
+        <button class="reset-btn" onclick="resetQuizSet('calc')">もう一度やり直す 🔄</button>
+      </div>
+      <div id="calcScoreSummary" class="score-summary"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- ユーティリティ & 定数設定 ---
+    const $ = id => document.getElementById(id);
+
+    const CONFIG = {
+      baseFreq: 300,
+      maxPullY: 50,
+      decay: 0.96,
+      scope: {
+        timeWindowMs: 10,
+        paddingLeft: 28,
+        paddingBottom: 20,
+        paddingTop: 10,
+        paddingRight: 10
+      },
+      ui: {
+        ampThreshold: 0.05,
+        freqThreshold: 5,
+        labels: {
+          amp: ['🔊 大きくなった', '🔉 小さくなった', '変化なし'],
+          freq: ['📈 高くなった', '📉 低くなった', '変化なし'],
+          cond: { length: '長さ', force: '強さ', tension: '張り', thickness: '太さ' }
+        }
+      }
+    };
+
+    // --- DOM要素 & Canvasコンテキストの一括管理 ---
+    const mcCanvas = $('monochordCanvas');
+    const scCanvas = $('scopeCanvas');
+
+    const canvases = {
+      monochord: mcCanvas,
+      scope: scCanvas,
+      histories: [$('histCanvas0'), $('histCanvas1')]
+    };
+
+    const ctxs = {
+      monochord: mcCanvas.getContext('2d'),
+      scope: scCanvas.getContext('2d'),
+      histories: canvases.histories.map(c => c.getContext('2d'))
+    };
+
+    const uiEls = {
+      infos: [$('histInfo0'), $('histInfo1')],
+      badges: [$('hzBadge0'), $('hzBadge1')],
+      compareAmp: $('compareAmp'),
+      compareFreq: $('compareFreq'),
+      changedConds: $('changedConditions')
+    };
+
+    const allCanvases = [mcCanvas, scCanvas, ...canvases.histories];
+
+    function resizeCanvas() {
+      allCanvases.forEach(canvas => {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+      });
+      drawHistory();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // --- モード切替（3タブUI）制御 ---
+    function switchTab(tabName) {
+      const tabs = ['simulator', 'quiz', 'calc'];
+      tabs.forEach((name, idx) => {
+        const isCurrent = name === tabName;
+        const tabEl = $(`tab${name.charAt(0).toUpperCase() + name.slice(1)}`);
+        if (tabEl) tabEl.classList.toggle('active', isCurrent);
+        
+        const btnEls = document.querySelectorAll('.tab-btn');
+        if (btnEls[idx]) btnEls[idx].classList.toggle('active', isCurrent);
+      });
+
+      if (tabName === 'simulator') {
+        setTimeout(resizeCanvas, 50);
+      }
+    }
+
+    // --- シミュレータ状態管理 ---
+    const state = {
+      bridgePos: 0.5,
+      tension: 'strong',
+      thickness: 'thin',
+      amplitude: 0,
+      phase: 0,
+      dragTarget: null,
+      hoverTarget: null,
+      pullOffset: 0,
+      history: []
+    };
+
+    function setOption(key, value) {
+      state[key] = value;
+      document.querySelectorAll(`.segment-btn[data-type="${key}"]`).forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.value === value);
+      });
+    }
+
+    // --- Web Audio API ---
+    let audioCtx = null;
+    function playTone(freq, volume) {
+      if (volume <= 0.01) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume * 0.35, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.2);
+    }
+
+    function calculateFrequency() {
+      let freq = CONFIG.baseFreq * (0.5 / state.bridgePos);
+      freq *= (state.tension === 'strong') ? 1.3 : 0.8;
+      freq *= (state.thickness === 'thick') ? 0.75 : 1.0;
+      return Math.round(freq);
+    }
+
+    function getMonochordGeometry() {
+      const w = mcCanvas.width, h = mcCanvas.height, margin = 35;
+      return {
+        w, h, margin, startX: margin, endX: w - margin,
+        bridgeX: margin + (w - margin * 2) * state.bridgePos,
+        stringY: h / 2 - 10
+      };
+    }
+
+    // --- ポインター操作 ---
+    function getCanvasPos(e) {
+      const rect = mcCanvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function checkHitTarget(pos) {
+      const { startX, bridgeX, stringY } = getMonochordGeometry();
+      if (Math.abs(pos.x - bridgeX) < 25 && pos.y >= stringY - 10 && pos.y <= stringY + 40) return 'bridge';
+      if (pos.x >= startX && pos.x <= bridgeX && Math.abs(pos.y - stringY) < 20) return 'string';
+      return null;
+    }
+
+    mcCanvas.addEventListener('pointerdown', (e) => {
+      const target = checkHitTarget(getCanvasPos(e));
+      if (target) {
+        state.dragTarget = target;
+        if (target === 'string') state.amplitude = 0;
+        mcCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    mcCanvas.addEventListener('pointermove', (e) => {
+      const pos = getCanvasPos(e);
+      const hit = checkHitTarget(pos);
+      state.hoverTarget = hit;
+
+      if (!state.dragTarget) {
+        mcCanvas.style.cursor = hit === 'bridge' ? 'ew-resize' : (hit === 'string' ? 'grab' : 'default');
+        return;
+      }
+
+      const { startX, endX, stringY } = getMonochordGeometry();
+      if (state.dragTarget === 'bridge') {
+        state.bridgePos = Math.max(0.2, Math.min(1.0, (pos.x - startX) / (endX - startX)));
+      } else if (state.dragTarget === 'string') {
+        mcCanvas.style.cursor = 'grabbing';
+        state.pullOffset = Math.min(Math.max(0, pos.y - stringY), CONFIG.maxPullY);
+      }
+    });
+
+    function handlePointerUp() {
+      if (state.dragTarget === 'string') {
+        const force = state.pullOffset / CONFIG.maxPullY;
+        if (force > 0.05) executePluck(force);
+        state.pullOffset = 0;
+      }
+      state.dragTarget = null;
+      mcCanvas.style.cursor = 'default';
+    }
+
+    mcCanvas.addEventListener('pointerup', handlePointerUp);
+    mcCanvas.addEventListener('pointercancel', handlePointerUp);
+
+    // --- 実験発動 ---
+    function executePluck(force) {
+      state.amplitude = force;
+      const freq = calculateFrequency();
+      playTone(freq, force);
+
+      state.history.push({
+        freq, amp: force,
+        length: Math.round(state.bridgePos * 100),
+        forceVal: force,
+        tension: state.tension,
+        thickness: state.thickness,
+        tensionLab: state.tension === 'strong' ? '強い' : '弱い',
+        thicknessLab: state.thickness === 'thick' ? '太い' : '細い'
+      });
+      if (state.history.length > 2) state.history.shift();
+      drawHistory();
+    }
+
+    // --- オシロスコープ定量グリッド描画 ---
+    function drawQuantitativeGrid(ctx, w, h) {
+      const { paddingLeft: pL, paddingBottom: pB, paddingTop: pT, paddingRight: pR } = CONFIG.scope;
+      const plotW = w - pL - pR;
+      const plotH = h - pT - pB;
+      const centerY = pT + plotH / 2;
+
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.15)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+
+      const numTimeTicks = 5;
+      for (let i = 0; i <= numTimeTicks; i++) {
+        const x = pL + (plotW * i) / numTimeTicks;
+        ctx.moveTo(x, pT); ctx.lineTo(x, pT + plotH);
+      }
+
+      for (let i = -2; i <= 2; i++) {
+        if (i === 0) continue;
+        const y = centerY - (plotH / 2) * (i / 2);
+        ctx.moveTo(pL, y); ctx.lineTo(pL + plotW, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + plotH);
+      ctx.moveTo(pL, centerY); ctx.lineTo(pL + plotW, centerY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '9px monospace';
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let i = 0; i <= numTimeTicks; i++) {
+        const x = pL + (plotW * i) / numTimeTicks;
+        const val = (CONFIG.scope.timeWindowMs * (i / numTimeTicks)).toFixed(0);
+        ctx.fillText(val, x, pT + plotH + 3);
+      }
+      ctx.textAlign = 'right'; ctx.fillText('[ms]', w - 2, pT + plotH + 3);
+
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText('+5', pL - 3, pT + 4);
+      ctx.fillText(' 0', pL - 3, centerY);
+      ctx.fillText('-5', pL - 3, pT + plotH - 4);
+      ctx.textAlign = 'left'; ctx.fillText('振幅', 2, pT - 2);
+
+      return { pL, pT, plotW, plotH, centerY };
+    }
+
+    function drawWaveform(ctx, canvas, freq, amp, phase, isGlow = false) {
+      const { width: w, height: h } = canvas;
+      ctx.clearRect(0, 0, w, h);
+
+      const { pL, plotW, plotH, centerY } = drawQuantitativeGrid(ctx, w, h);
+      if (amp <= 0.001) return;
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pL, 0, plotW, h); ctx.clip();
+
+      ctx.strokeStyle = isGlow ? '#38bdf8' : '#34d399';
+      ctx.lineWidth = 2.0;
+      if (isGlow) {
+        ctx.shadowBlur = 6;
+        ctx.shadowColor = '#38bdf8';
+      }
+
+      ctx.beginPath();
+      const totalCycles = (freq * CONFIG.scope.timeWindowMs) / 1000;
+      const waveLengthPx = plotW / totalCycles;
+      const maxAmplitudePx = (plotH / 2 - 4) * amp;
+
+      for (let x = 0; x <= plotW; x++) {
+        const canvasX = pL + x;
+        const y = centerY - Math.sin((x / waveLengthPx) * Math.PI * 2 + phase) * maxAmplitudePx;
+        x === 0 ? ctx.moveTo(canvasX, y) : ctx.lineTo(canvasX, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // --- 履歴・比較ロジック ---
+    function getCompareInfo(diff, threshold, labels) {
+      if (Math.abs(diff) < threshold) return { lab: labels[2], cls: 'same' };
+      const isUp = diff > 0;
+      return { lab: isUp ? labels[0] : labels[1], cls: isUp ? 'up' : 'down' };
+    }
+
+    function resetComparisonUI() {
+      const { compareAmp, compareFreq, changedConds } = uiEls;
+      [compareAmp, compareFreq, changedConds].forEach(el => {
+        el.textContent = 'データ不足';
+        el.className = el === changedConds ? 'result-value condition-value same' : 'result-value same';
+      });
+    }
+
+    function updateComparisonUI() {
+      if (state.history.length < 2) {
+        resetComparisonUI();
+        return;
+      }
+
+      const [rec1, rec2] = state.history;
+      const { ampThreshold, freqThreshold, labels } = CONFIG.ui;
+      const { compareAmp, compareFreq, changedConds } = uiEls;
+
+      const ampInfo = getCompareInfo(rec2.amp - rec1.amp, ampThreshold, labels.amp);
+      compareAmp.textContent = ampInfo.lab;
+      compareAmp.className = `result-value ${ampInfo.cls}`;
+
+      const freqInfo = getCompareInfo(rec2.freq - rec1.freq, freqThreshold, labels.freq);
+      compareFreq.textContent = freqInfo.lab;
+      compareFreq.className = `result-value ${freqInfo.cls}`;
+
+      const conditions = [
+        { lab: labels.cond.length, isChanged: rec1.length !== rec2.length },
+        { lab: labels.cond.force, isChanged: Math.abs(rec1.forceVal - rec2.forceVal) > 0.01 },
+        { lab: labels.cond.tension, isChanged: rec1.tension !== rec2.tension },
+        { lab: labels.cond.thickness, isChanged: rec1.thickness !== rec2.thickness }
+      ];
+
+      const changed = conditions
+        .filter(cond => cond.isChanged)
+        .map(cond => `<span class="condition-value changed">${cond.lab}</span>`);
+
+      if (changed.length > 0) {
+        changedConds.innerHTML = changed.join(' と ');
+        changedConds.className = 'result-value condition-value';
+      } else {
+        changedConds.textContent = '同じ条件';
+        changedConds.className = 'result-value condition-value same';
+      }
+    }
+
+    function drawHistory() {
+      for (let i = 0; i < 2; i++) {
+        const record = state.history[i];
+        const ctx = ctxs.histories[i];
+        const canvas = canvases.histories[i];
+        const infoEl = uiEls.infos[i];
+        const badgeEl = uiEls.badges[i];
+
+        if (record) {
+          drawWaveform(ctx, canvas, record.freq, record.amp, 0, false);
+          infoEl.innerHTML = `<strong>長さ:</strong> ${record.length}cm<br><strong>条件:</strong> 張り[${record.tensionLab}] / 糸[${record.thicknessLab}]`;
+          badgeEl.textContent = `${record.freq} Hz`;
+          badgeEl.style.display = 'inline-block';
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawWaveform(ctx, canvas, 0, 0, 0, false);
+          infoEl.innerHTML = `<span style="color:#94a3b8;">（まだ記録はありません）</span>`;
+          badgeEl.style.display = 'none';
+        }
+      }
+      updateComparisonUI();
+    }
+
+    function render() {
+      drawMonochord();
+      const currentAmp = state.dragTarget === 'string' ? state.pullOffset / CONFIG.maxPullY : state.amplitude;
+      drawWaveform(ctxs.scope, canvases.scope, calculateFrequency(), currentAmp, state.phase * 10, true);
+
+      if (state.amplitude > 0.001) {
+        state.amplitude *= CONFIG.decay;
+        state.phase += calculateFrequency() * 0.0005;
+      } else {
+        state.amplitude = 0;
+      }
+      requestAnimationFrame(render);
+    }
+
+    function drawMonochord() {
+      const { w, h, margin, startX, endX, bridgeX, stringY } = getMonochordGeometry();
+      const ctx = ctxs.monochord;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(margin - 10, stringY + 15, (endX - startX) + 20, 22);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.strokeRect(margin - 10, stringY + 15, (endX - startX) + 20, 22);
+      
+      ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      for (let i = 20; i <= 100; i += 10) {
+        const mx = startX + (endX - startX) * (i / 100);
+        ctx.fillRect(mx, stringY + 15, 1, 5); ctx.fillText(i, mx, stringY + 32);
+      }
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(startX - 10, stringY - 15, 10, 30); ctx.fillRect(endX, stringY - 15, 10, 30);
+
+      const isBridgeHover = (state.hoverTarget === 'bridge' || state.dragTarget === 'bridge');
+      ctx.fillStyle = isBridgeHover ? '#3b82f6' : '#2563eb';
+      ctx.beginPath();
+      ctx.moveTo(bridgeX - 14, stringY + 15); ctx.lineTo(bridgeX + 14, stringY + 15); ctx.lineTo(bridgeX, stringY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px sans-serif'; ctx.fillText('◀ ▶', bridgeX, stringY + 12);
+
+      const stringLineWidth = state.thickness === 'thick' ? 5 : 2;
+      const isStringHover = (state.hoverTarget === 'string' || state.dragTarget === 'string');
+      
+      ctx.beginPath(); ctx.moveTo(bridgeX, stringY); ctx.lineTo(endX, stringY);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = stringLineWidth; ctx.stroke();
+
+      ctx.beginPath(); ctx.moveTo(startX, stringY);
+      const midX = startX + (bridgeX - startX) / 2;
+      const offsetY = state.dragTarget === 'string' ? state.pullOffset : Math.sin(state.phase * 50) * (state.amplitude * 25);
+      
+      ctx.quadraticCurveTo(midX, stringY + offsetY, bridgeX, stringY);
+      ctx.strokeStyle = isStringHover ? '#ef4444' : (state.amplitude > 0.1 ? '#ef4444' : '#334155');
+      ctx.lineWidth = isStringHover ? stringLineWidth + 1.5 : stringLineWidth;
+      ctx.stroke();
+
+      if (isStringHover && !state.dragTarget) {
+        ctx.fillStyle = '#ef4444'; ctx.font = '10px sans-serif'; ctx.fillText('👇 ひっぱれる', midX, stringY + 16);
+      } else if (state.dragTarget === 'string' && state.pullOffset > 5) {
+        ctx.fillStyle = '#ef4444'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('指をはなす♪', midX, stringY + offsetY + 18);
+      }
+    }
+
+    // --- 📝 基礎確認テスト 10問データ ---
+    const QUIZ_DATA = [
+      {
+        id: "q1",
+        question: "Q1. モノコードの弦を「強くはじいた」とき、オシロスコープの波形はどのように変化しますか？",
+        options: [
+          "波の「山と谷の深さ（振幅）」が大きくなり、波の数は変わらない。",
+          "波の「横幅（周期）」が狭くなり、山と谷の数は増える。",
+          "波の振幅と数の両方が大きくなる。"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「波の山と谷の深さ（振幅）が大きくなり、波の数は変わらない」です。はじく強さは「音の大きさ」にのみ影響します。"
+      },
+      {
+        id: "q2",
+        question: "Q2. モノコードから「より高い音」を出すための条件の組み合わせとして正しいものはどれですか？",
+        options: [
+          "弦を太くし、強く張り、ことじの距離を長くする。",
+          "弦を細くし、強く張り、ことじを動かして鳴らす弦の長さを短くする。",
+          "弦を細くし、弱く張り、ことじを動かして鳴らす弦の長さを長くする。"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「弦を細くし、強く張り、長さを短くする」です。弦が軽い・緊張が高い・短いほど振動しやすくなります。"
+      },
+      {
+        id: "q3",
+        question: "Q3. オシロスコープの画面で、10ms（0.01秒）の間に「波の山がちょうど4個」並んでいました。この音の振動数（Hz）はいくらですか？",
+        options: [
+          "40 Hz",
+          "400 Hz",
+          "4000 Hz"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「400 Hz」です。0.01秒間に4回振動しているため、1秒間（0.01秒の100倍）では 4 × 100 = 400 Hz です。"
+      },
+      {
+        id: "q4",
+        question: "Q4. 音を発している物体が細かく震えている運動のことを何といいますか？",
+        options: [
+          "振幅",
+          "振動",
+          "周期"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「振動」です。物体が振動することで音が発生し、周りの空気などを震わせます。"
+      },
+      {
+        id: "q5",
+        question: "Q5. 1秒間に物体が振動する回数のことを何といい、その単位は何ですか？",
+        options: [
+          "振幅（単位：m）",
+          "振動数（単位：Hz）",
+          "周期（単位：s）"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「振動数（単位：Hz / ヘルツ）」です。"
+      },
+      {
+        id: "q6",
+        question: "Q6. 振幅とは波のどの部分の大きさを表していますか？",
+        options: [
+          "中心から山（または谷）までの振れ幅",
+          "山から次の山までの横の距離",
+          "1秒間に発生する波の数"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「中心から山（または谷）までの振れ幅」です。"
+      },
+      {
+        id: "q7",
+        question: "Q7. 真空のガラス容器の中にブザーを入れ、中の空気を取り除いていくとブザーの音はどうなりますか？",
+        options: [
+          "だんだん音が大きくなる。",
+          "音の高さが高くなる。",
+          "だんだん音が小さくなり、やがて聞こえなくなる。"
+        ],
+        answer: 2,
+        explanation: "【解説】正解は「だんだん音が小さくなり、やがて聞こえなくなる」です。音の伝達には気体や液体などの物質が必要です。"
+      },
+      {
+        id: 8,
+        question: "Q8. 音が空気中を伝わる速さ（音速）はおよそ何m/sですか？",
+        options: [
+          "約 340 m/s",
+          "約 3,000 m/s",
+          "約 300,000 km/s"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「約 340 m/s」です。（※約30万km/sは光の速さです）"
+      },
+      {
+        id: "q9",
+        question: "Q9. 校舎に向かって叫んだら、1.5秒後にやまびこ（反射した音）が返ってきました。校舎までの距離はおよそ何mですか？（音速は340m/sとする）",
+        options: [
+          "255 m",
+          "510 m",
+          "1020 m"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「255 m」です。往復で1.5秒なので片道は 0.75秒。 340 × 0.75 = 255 m です。"
+      },
+      {
+        id: "q10",
+        question: "Q10. アコースティックギターの弦の巻きネジ（ペグ）を締めて弦を固く張ると、出る音の高さはどう変化しますか？",
+        options: [
+          "高くなる",
+          "低くなる",
+          "変化しない"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「高くなる」です。"
+      }
+    ];
+
+    // --- 🧮 計算問題 10問データ ---
+    const CALC_DATA = [
+      {
+        id: "c1",
+        question: "Q1. 音速を340m/sとします。花火が打ち上がって見えてから、2.0秒後にドンという音が聞こえました。花火が開いた場所までの距離は何mですか？",
+        options: [
+          "170 m",
+          "340 m",
+          "680 m"
+        ],
+        answer: 2,
+        explanation: "【解説】正解は「680 m」です。光は一瞬で届くため、音の進んだ距離を計算します。距離 = 340 m/s × 2.0 秒 = 680 m となります。"
+      },
+      {
+        id: "c2",
+        question: "Q2. 山に向かって大声で「ヤッホー」と叫んだら、3.0秒後にやまびこ（反射音）が聞こえました。自分から山までの距離は何mですか？（音速は340m/sとする）",
+        options: [
+          "510 m",
+          "1020 m",
+          "2040 m"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「510 m」です。音は山まで往復して3.0秒かかったので、片道（山までの距離）にかかった時間は 3.0 ÷ 2 = 1.5 秒 です。距離 = 340 × 1.5 = 510 m となります。"
+      },
+      {
+        id: "c3",
+        question: "Q3. 1秒間に800回振動する音源があります。この音の振動数は何Hzですか？",
+        options: [
+          "8 Hz",
+          "80 Hz",
+          "800 Hz"
+        ],
+        answer: 2,
+        explanation: "【解説】正解は「800 Hz」です。振動数（Hz）は「1秒間に振動する回数」そのものを表すため、800 Hz です。"
+      },
+      {
+        id: "c4",
+        question: "Q4. ある音源が0.05秒間に20回振動しました。この音の振動数は何Hzですか？",
+        options: [
+          "100 Hz",
+          "400 Hz",
+          "2000 Hz"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「400 Hz」です。1秒間は0.05秒の 20倍（1 ÷ 0.05）です。したがって 20回 × 20 = 400 Hz（または 20回 ÷ 0.05秒 = 400 Hz）となります。"
+      },
+      {
+        id: "c5",
+        question: "Q5. 振動数が250Hzの音源を鳴らしたとき、この音源が100回振動するのにかかる時間は何秒ですか？",
+        options: [
+          "0.25 秒",
+          "0.4 秒",
+          "2.5 秒"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「0.4 秒」です。1秒間に250回振動するので、1回振動する時間は 1 ÷ 250 = 0.004秒。100回分は 0.004 × 100 = 0.4 秒 です。"
+      },
+      {
+        id: "c6",
+        question: "Q6. オシロスコープの横軸の1目盛りが「0.002秒（2ms）」です。ある音の波形を見ると、波1個分（山1つと谷1つ）がちょうど2目盛り分でした。この音の振動数は何Hzですか？",
+        options: [
+          "250 Hz",
+          "500 Hz",
+          "1000 Hz"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「250 Hz」です。波1個分の時間（周期）は 0.002秒 × 2 = 0.004秒 です。振動数は 1 ÷ 0.004 = 250 Hz となります。"
+      },
+      {
+        id: "c7",
+        question: "Q7. 海の上にある船から海底に向けて音を出したところ、1.2秒後に海底から反射した音を検知しました。海水中の音の速さを1500m/sとすると、海の深さは何mですか？",
+        options: [
+          "900 m",
+          "1800 m",
+          "3600 m"
+        ],
+        answer: 0,
+        explanation: "【解説】正解は「900 m」です。海底までの片道の時間は 1.2 ÷ 2 = 0.6 秒 です。深さ = 1500 m/s × 0.6 秒 = 900 m となります。"
+      },
+      {
+        id: "c8",
+        question: "Q8. 雷が光ってから4.5秒後にゴロゴロと音が聞こえました。雷が発生した場所までの距離はおよそ何kmですか？（音速は340m/sとし、km単位で小数第2位を四捨五入）",
+        options: [
+          "約 1.2 km",
+          "約 1.5 km",
+          "約 3.0 km"
+        ],
+        answer: 1,
+        explanation: "【解説】正解は「約 1.5 km」です。距離 = 340 m/s × 4.5 秒 = 1530 m となります。1530 m = 1.53 km なので、四捨五入して 約1.5 km です。"
+      },
+      {
+        id: "c9",
+        question: "Q9. 1500m離れた場所で打上げ花火が上がりました。音が聞こえるまでに何秒かかりますか？（音速は300m/sとして計算しなさい）",
+        options: [
+          "3.0 秒",
+          "4.5 秒",
+          "5.0 秒"
+        ],
+        answer: 2,
+        explanation: "【解説】正解は「5.0 秒」です。時間 = 距離 ÷ 速さ より、1500 m ÷ 300 m/s = 5.0 秒 となります。"
+      },
+      {
+        id: "c10",
+        question: "Q10. モノコードで400Hzの音を出しています。ことじの位置を動かして「鳴る弦の長さを半分（1/2）」にすると、出る音の振動数は何Hzになりますか？",
+        options: [
+          "200 Hz",
+          "400 Hz",
+          "800 Hz"
+        ],
+        answer: 2,
+        explanation: "【解説】正解は「800 Hz」です。弦の長さを半分にすると振動数は2倍（高くなる）になります。したがって 400 × 2 = 800 Hz です。"
+      }
+    ];
+
+    // --- クイズ描画＆採点・リセット共通モジュール ---
+    function renderQuizSet(containerId, quizData) {
+      const container = $(containerId);
+      if (!container) return;
+      container.innerHTML = quizData.map((q) => `
+        <div class="quiz-item">
+          <div class="quiz-question">${q.question}</div>
+          <div class="quiz-options">
+            ${q.options.map((opt, optIdx) => `
+              <label class="quiz-option-label">
+                <input type="radio" name="${q.id}" value="${optIdx}">
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="feedback_${q.id}" class="quiz-feedback"></div>
+        </div>
+      `).join('');
+    }
+
+    function gradeQuizSet(type) {
+      const isQuiz = type === 'quiz';
+      const data = isQuiz ? QUIZ_DATA : CALC_DATA;
+      const summaryId = isQuiz ? 'quizScoreSummary' : 'calcScoreSummary';
+      let score = 0;
+
+      data.forEach(q => {
+        const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+        const feedbackEl = $(`feedback_${q.id}`);
+        if (!feedbackEl) return;
+        feedbackEl.style.display = 'block';
+
+        if (selected && parseInt(selected.value) === q.answer) {
+          score++;
+          feedbackEl.className = 'quiz-feedback correct';
+          feedbackEl.innerHTML = `<strong>⭕ 正解！</strong><br>${q.explanation}`;
+        } else {
+          feedbackEl.className = 'quiz-feedback incorrect';
+          feedbackEl.innerHTML = `<strong>❌ 不正解...</strong><br>${q.explanation}`;
+        }
+      });
+
+      const summary = $(summaryId);
+      if (summary) {
+        summary.textContent = `採点結果: ${data.length}問中 ${score}問 正解！ (${Math.round((score / data.length) * 100)}点)`;
+      }
+    }
+
+    function resetQuizSet(type) {
+      const isQuiz = type === 'quiz';
+      const data = isQuiz ? QUIZ_DATA : CALC_DATA;
+      const summaryId = isQuiz ? 'quizScoreSummary' : 'calcScoreSummary';
+
+      data.forEach(q => {
+        const inputs = document.querySelectorAll(`input[name="${q.id}"]`);
+        inputs.forEach(input => input.checked = false);
+
+        const feedbackEl = $(`feedback_${q.id}`);
+        if (feedbackEl) {
+          feedbackEl.style.display = 'none';
+          feedbackEl.className = 'quiz-feedback';
+          feedbackEl.innerHTML = '';
+        }
+      });
+
+      const summary = $(summaryId);
+      if (summary) summary.textContent = '';
+    }
+
+    // 初期化
+    renderQuizSet('quizContainer', QUIZ_DATA);
+    renderQuizSet('calcContainer', CALC_DATA);
+    resizeCanvas();
+    render();
+  </script>
+</body>
+</html>
