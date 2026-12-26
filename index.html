@@ -2,44 +2,60 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>中学の理科</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>理科シミュレーター一覧</title>
   <style>
     body {
-      background-color: #e0f7fa; /* 薄い水色 */
-      color: #333333;
-      font-size: 18px;
-      line-height: 1.6;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background-color: #f0f7ff; /* 全体の薄い青色の背景 */
+      color: #333;
+      margin: 0;
       padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
     }
     h1 {
-      font-size: 32px;
-      color: #005b96;
-      border-bottom: 2px solid #005b96;
-      padding-bottom: 8px;
+      color: #0056b3;
+      font-size: 24px;
+      margin-bottom: 30px;
+      border-bottom: 3px solid #0056b3;
+      padding-bottom: 10px;
     }
-    .menu-link {
-      display: inline-block;
-      background-color: #0077b6;
-      color: #ffffff;
+    /* ボタンの共通デザイン */
+    .btn {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: #007bff; /* ボタンの青色 */
+      color: #ffffff;            /* 文字の白色 */
       text-decoration: none;
-      padding: 12px 24px;
-      border-radius: 8px;
+      font-size: 18px;
       font-weight: bold;
-      margin: 10px 10px 10px 0;
+      padding: 18px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      transition: background-color 0.2s, transform 0.1s;
     }
-    .menu-link:hover {
-      background-color: #005b96;
+    .btn:hover {
+      background-color: #0056b3;
+    }
+    .btn:active {
+      transform: translateY(2px);
     }
   </style>
 </head>
 <body>
-
-  <h1>中学の理科</h1>
-  <p>学年を選ぼう！</p>
-
-  <a href="grade1.html" class="menu-link">１年生</a>
-  <a href="#" class="menu-link">２年生</a>
-  <a href="#" class="menu-link">３年生</a>
-
+  <div class="container">
+    <h1>理科シミュレーター</h1>
+    
+    <!-- 単元ページへのリンク -->
+    <a href="grade1_busshitsu.html" class="btn">1年生 物質</a>
+    <!-- 他の単元を増やすときは、下の1行をコピーして増やします -->
+    <!-- <a href="grade1_energy.html" class="btn">1年生 エネルギー</a> -->
+  </div>
 </body>
 </html>
