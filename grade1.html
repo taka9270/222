@@ -5,9 +5,9 @@
   <title>１年生 | 中学の理科</title>
   <style>
     body {
-      background-color: #e0f7fa;
-      color: #333333;
-      font-size: 18px;
+      background-color: #e0f7fa; /* 背景色（薄い水色） */
+      color: #333333;            /* 文字の色 */
+      font-size: 18px;           /* 本文の文字の大きさ */
       line-height: 1.6;
       padding: 20px;
     }
@@ -17,12 +17,16 @@
       border-bottom: 2px solid #005b96;
       padding-bottom: 8px;
     }
+    /* パンくずリスト（今どこにいるか分かる表示） */
     .breadcrumb {
       font-size: 14px;
       color: #555555;
       margin-bottom: 10px;
     }
-    .breadcrumb a { color: #005b96; }
+    .breadcrumb a {
+      color: #005b96;
+    }
+    /* 押しやすいボタンのデザイン */
     .menu-link {
       display: inline-block;
       background-color: #0077b6;
@@ -36,6 +40,7 @@
     .menu-link:hover {
       background-color: #005b96;
     }
+    /* 戻るリンク */
     .back-link {
       margin-top: 30px;
     }
@@ -48,7 +53,9 @@
 </head>
 <body>
 
-  <div class="breadcrumb"><a href="index.html">中学の理科</a> ＞ １年生</div>
+  <div class="breadcrumb">
+    <a href="index.html">中学の理科</a> ＞ １年生
+  </div>
 
   <h1>１年生</h1>
   <p>学習したい分野を選ぼう！</p>
