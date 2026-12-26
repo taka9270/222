@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中1理科：密度の測定シミュレーター</title>
+<style>
+  :root {
+    --bg: #f4f7f9;
+    --card: #ffffff;
+    --primary: #1d6fa5;
+    --primary-dark: #145078;
+    --accent: #d97706;
+    --success: #27ae60;
+    --text: #2c3e50;
+    --border: #dce4ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-size: 1.35rem;
+    margin: 0 0 4px;
+    color: var(--primary-dark);
+  }
+  /* モード切り替えタブ */
+  .tab-bar {
+    max-width: 1000px;
+    margin: 0 auto 14px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    flex: 1;
+    max-width: 320px;
+    padding: 10px 16px;
+    font-size: 0.98rem;
+    font-weight: bold;
+    border: 2px solid transparent;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: #e2e8f0;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover {
+    background: #edf2f7;
+    color: var(--primary-dark);
+  }
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--primary-dark);
+    border-color: #cbd5e1;
+    border-bottom: 2px solid var(--card);
+  }
+  .tab-btn.medal-tab.active {
+    color: #b45309;
+  }
+
+  /* 銀メダル課題タブ用のストーリー枠 */
+  .mission-card {
+    max-width: 1000px;
+    margin: 0 auto 14px;
+    background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
+    border: 2px solid #f59e0b;
+    border-left: 8px solid #d97706;
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    display: none;
+  }
+  .mission-card.visible {
+    display: block;
+  }
+  .mission-badge {
+    display: inline-block;
+    background: #d97706;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+  .mission-card h2 {
+    margin: 0 0 4px;
+    font-size: 1.08rem;
+    color: #92400e;
+  }
+  .mission-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #374151;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; }
+    .tab-btn { font-size: 0.88rem; padding: 9px 10px; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .size-control-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .size-control-group.hidden {
+    display: none;
+  }
+  select, button.action-btn, button.reset-btn {
+    font-size: 0.95rem;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.action-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    font-weight: bold;
+    transition: background 0.2s;
+  }
+  button.action-btn:hover { background: var(--primary-dark); }
+  button.reset-btn {
+    background: #eef2f5;
+    color: var(--text);
+  }
+  .drag-hint {
+    font-size: 0.85rem;
+    color: var(--primary-dark);
+    background: #e8f4fc;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+  canvas#labCanvas {
+    width: 100%;
+    height: auto;
+    background: #fafcfe;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+    touch-action: none;
+    cursor: default;
+  }
+  canvas#labCanvas.can-grab,
+  canvas#labCanvas.dragging {
+    cursor: none;
+  }
+  .zoom-box {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #eef6fb;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #cce3f2;
+  }
+  .zoom-box canvas {
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .zoom-desc h3 {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    color: var(--primary-dark);
+  }
+  .zoom-desc p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .record-section h2 {
+    font-size: 1.1rem;
+    margin: 0 0 12px;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 4px;
+  }
+  .form-group {
+    margin-bottom: 11px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input[type="number"] {
+    width: 110px;
+    padding: 7px 8px;
+    font-size: 1rem;
+    border: 1px solid #bccad6;
+    border-radius: 6px;
+  }
+  input[readonly] {
+    background: #eef2f5;
+    color: #34495e;
+    font-weight: bold;
+    cursor: not-allowed;
+  }
+  .fixed-badge {
+    font-size: 0.8rem;
+    background: #dce4ec;
+    color: #2c3e50;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+  .pair-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f0f7fc;
+    border: 1px solid #b8daef;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .pair-item {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #d0e3f0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: center;
+  }
+  .pair-item .pair-title {
+    display: block;
+    font-size: 0.78rem;
+    color: #556;
+    margin-bottom: 2px;
+  }
+  .pair-item .pair-val {
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: var(--primary-dark);
+  }
+  .pair-div {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: var(--primary-dark);
+  }
+  .formula-box {
+    background: #fff9e6;
+    border: 1px solid #f5d77f;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: bold;
+  }
+  .result-area {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    display: none;
+    font-size: 0.95rem;
+  }
+  .result-ok {
+    background: #e8f8f0;
+    border: 1px solid #a3e4c1;
+    color: #196f3d;
+  }
+  .result-ng {
+    background: #fdedec;
+    border: 1px solid #f5b7b1;
+    color: #922b21;
+  }
+  table.ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 0.85rem;
+  }
+  table.ref-table th, table.ref-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+  }
+  table.ref-table th {
+    background: #eef2f5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 中1理科：密度の測定シミュレーター</h1>
+</header>
+
+<!-- 上部切り替えタブ -->
+<nav class="tab-bar" role="tablist">
+  <button class="tab-btn active" id="tabLab" role="tab" aria-selected="true">🧪 密度の測定実験</button>
+  <button class="tab-btn medal-tab" id="tabMedal" role="tab" aria-selected="false">🏅 課題：この銀メダルは本物？</button>
+</nav>
+
+<!-- 「この銀メダルは本物？」タブ選択時のみ表示される課題文 -->
+<section class="mission-card" id="missionCard">
+  <span class="mission-badge">学ぶ前にトライ！ 教科書の課題</span>
+  <h2>🏅 この銀メダルは本物？</h2>
+  <p>あなたは、机の引き出しの中に、幼い頃から入れたままだった銀色のメダルを見つけました。このメダルの材料が「本物の銀（密度 10.50 g/cm³）」だったか、それとも別の金属だったか、質量と体積をはかって確かめてみよう！</p>
+</section>
+
+<div class="container">
+  <!-- 左側：実験ステージ -->
+  <div class="panel">
+    <div class="controls">
+      <label for="materialSelect"><strong>物質：</strong></label>
+      <select id="materialSelect"></select>
+
+      <span class="size-control-group" id="sizeControlGroup">
+        <label for="sizeSelect"><strong>大きさ：</strong></label>
+        <select id="sizeSelect">
+          <option value="6.0">小</option>
+          <option value="10.0" selected>中</option>
+          <option value="15.0">大</option>
+        </select>
+      </span>
+    </div>
+
+    <div class="controls">
+      <button class="action-btn" id="btnScale">てんびんへ移動</button>
+      <button class="action-btn" id="btnCylinder">メスシリンダーへ移動</button>
+      <button class="reset-btn" id="btnReset">もどす</button>
+    </div>
+
+    <div class="drag-hint" id="dragHint">💡 金属をマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！</div>
+
+    <canvas id="labCanvas" width="520" height="340"></canvas>
+
+    <div class="zoom-box">
+      <canvas id="zoomCanvas" width="140" height="140"></canvas>
+      <div class="zoom-desc">
+        <h3>🔍 水面の拡大（真横から見た図）</h3>
+        <p>水面の平らな<strong>一番低いところ</strong>を、1目盛り（1 mL）の<strong>10分の1（0.1 mL）</strong>まで読み取ろう。（1 mL ＝ 1 cm³）</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右側：記録・計算エリア -->
+  <div class="panel record-section">
+    <h2>📝 実験データの記録と計算</h2>
+
+    <div class="formula-box">
+      密度 (g/cm³) ＝ 質量 (g) ÷ 体積 (cm³)
+    </div>
+
+    <div class="form-group">
+      <label>1. 物体の質量（電子てんびんの値）</label>
+      <div class="input-row">
+        <input type="number" id="inMass" step="0.1" placeholder="例: 27.0">
+        <span>g</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>2. 最初の水の体積（入れる前） <span class="fixed-badge">20.0 mL 固定</span></label>
+      <div class="input-row">
+        <input type="number" id="inVolBefore" value="20.0" readonly>
+        <span>cm³ (mL)</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>3. 物体を入れた後の水面の目盛り</label>
+      <div class="input-row">
+        <input type="number" id="inVolAfter" step="0.1" placeholder="例: 30.0">
+        <span>cm³ (mL)</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>4. 物体の体積（入れた後 − 入れる前）</label>
+      <div class="input-row">
+        <input type="number" id="inVolObj" step="0.1" placeholder="例: 10.0">
+        <span>cm³</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>5. 物体の質量と体積（計算に使う値）</label>
+      <div class="pair-box">
+        <div class="pair-item">
+          <span class="pair-title">物体の質量</span>
+          <span class="pair-val" id="dispPairMass">— g</span>
+        </div>
+        <span class="pair-div">÷</span>
+        <div class="pair-item">
+          <span class="pair-title">物体の体積</span>
+          <span class="pair-val" id="dispPairVol">— cm³</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>6. 計算した密度（小数第2位まで）</label>
+      <div class="input-row">
+        <input type="number" id="inDensity" step="0.01" placeholder="例: 2.70">
+        <span>g/cm³</span>
+      </div>
+    </div>
+
+    <button class="action-btn" id="btnCheck" style="width:100%; padding:10px;">答え合わせをする</button>
+
+    <div id="resultArea" class="result-area"></div>
+
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>物質名</th>
+          <th>アルミニウム</th>
+          <th>鉄</th>
+          <th>銅</th>
+          <th>銀</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>密度 (g/cm³)</strong></td>
+          <td>2.70</td>
+          <td>7.87</td>
+          <td>8.96</td>
+          <td>10.50</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function() {
+  const materials = {
+    al:         { group: "lab",   name: "アルミニウム", shape: "block", density: 2.70,  color: "#bdc3c7", stroke: "#7f8c8d", realName: "アルミニウム" },
+    fe:         { group: "lab",   name: "鉄",          shape: "block", density: 7.87,  color: "#566573", stroke: "#2c3e50", realName: "鉄" },
+    cu:         { group: "lab",   name: "銅",          shape: "block", density: 8.96,  color: "#d35400", stroke: "#873600", realName: "銅" },
+    mystery1:   { group: "lab",   name: "未知の金属X", shape: "block", density: 2.70,  color: "#7f8c8d", stroke: "#34495e", realName: "アルミニウム" },
+    mystery2:   { group: "lab",   name: "未知の金属Y", shape: "block", density: 8.96,  color: "#7f8c8d", stroke: "#34495e", realName: "銅" },
+    medal_real: { group: "medal", name: "銀メダルA",   shape: "medal", density: 10.50, color: "#d5dbdb", stroke: "#5d6d7e", realName: "本物の銀（純銀）" },
+    medal_fake: { group: "medal", name: "銀メダルB",   shape: "medal", density: 2.70,  color: "#d5dbdb", stroke: "#5d6d7e", realName: "アルミニウム（銀メッキの偽物）" }
+  };
+
+  const POS = {
+    table:    { x: 85,  y: 290 },
+    scale:    { x: 240, y: 232 },
+    cylinder: { x: 410, y: 280 }
+  };
+
+  const INITIAL_WATER = 20.0;
+  const MAX_CYLINDER_VOL = 50.0;
+  const MEDAL_FIXED_VOL = 10.0;
+
+  let state = {
+    mode: "lab", // 'lab' | 'medal'
+    matKey: "al",
+    volume: 10.0,
+    location: "table",
+    blockX: POS.table.x,
+    blockY: POS.table.y,
+    isDragging: false,
+    isHoveringBlock: false,
+    pointerX: 0,
+    pointerY: 0,
+    dragOffsetX: 0,
+    dragOffsetY: 0,
+    hoverZone: null,
+    currentWater: INITIAL_WATER,
+    targetWater: INITIAL_WATER
+  };
+
+  const labCanvas = document.getElementById("labCanvas");
+  const ctx = labCanvas.getContext("2d");
+  const zoomCanvas = document.getElementById("zoomCanvas");
+  const zCtx = zoomCanvas.getContext("2d");
+
+  const tabLab = document.getElementById("tabLab");
+  const tabMedal = document.getElementById("tabMedal");
+  const missionCard = document.getElementById("missionCard");
+  const dragHint = document.getElementById("dragHint");
+
+  const matSelect = document.getElementById("materialSelect");
+  const sizeControlGroup = document.getElementById("sizeControlGroup");
+  const sizeSelect = document.getElementById("sizeSelect");
+  const resultArea = document.getElementById("resultArea");
+
+  const inMassEl = document.getElementById("inMass");
+  const inVolAfterEl = document.getElementById("inVolAfter");
+  const inVolObjEl = document.getElementById("inVolObj");
+  const inDensityEl = document.getElementById("inDensity");
+  const dispPairMass = document.getElementById("dispPairMass");
+  const dispPairVol = document.getElementById("dispPairVol");
+
+  function updatePairDisplay() {
+    const mVal = parseFloat(inMassEl.value);
+    const vVal = parseFloat(inVolObjEl.value);
+    dispPairMass.textContent = isNaN(mVal) ? "— g" : `${mVal.toFixed(1)} g`;
+    dispPairVol.textContent = isNaN(vVal) ? "— cm³" : `${vVal.toFixed(1)} cm³`;
+  }
+
+  inMassEl.addEventListener("input", updatePairDisplay);
+  inVolObjEl.addEventListener("input", updatePairDisplay);
+
+  function clearInputs() {
+    inMassEl.value = "";
+    inVolAfterEl.value = "";
+    inVolObjEl.value = "";
+    inDensityEl.value = "";
+    updatePairDisplay();
+    resultArea.style.display = "none";
+  }
+
+  // モード（タブ）切り替え処理
+  function switchMode(newMode) {
+    state.mode = newMode;
+    const isMedal = (newMode === "medal");
+
+    tabLab.classList.toggle("active", !isMedal);
+    tabLab.setAttribute("aria-selected", String(!isMedal));
+    tabMedal.classList.toggle("active", isMedal);
+    tabMedal.setAttribute("aria-selected", String(isMedal));
+
+    missionCard.classList.toggle("visible", isMedal);
+    // メダル問題では大きさ選択UIを非表示にする
+    sizeControlGroup.classList.toggle("hidden", isMedal);
+
+    dragHint.textContent = isMedal
+      ? "💡 銀メダルをマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！"
+      : "💡 金属をマウスや指でつかんで（ドラッグして）てんびんやメスシリンダーへ動かそう！";
+
+    matSelect.innerHTML = "";
+    Object.keys(materials).forEach((key) => {
+      if (materials[key].group === newMode) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = materials[key].name;
+        matSelect.appendChild(opt);
+      }
+    });
+
+    clearInputs();
+    setLocation("table");
+  }
+
+  tabLab.addEventListener("click", () => switchMode("lab"));
+  tabMedal.addEventListener("click", () => switchMode("medal"));
+
+  function getBlockSize() {
+    return 24 + (state.volume - 6) * 0.9;
+  }
+
+  function getMass() {
+    return Math.round(materials[state.matKey].density * state.volume * 10) / 10;
+  }
+
+  function setLocation(newLoc) {
+    state.matKey = matSelect.value;
+    // メダルモード時は体積を固定値にし、実験モード時は選択値を反映
+    state.volume = (state.mode === "medal") ? MEDAL_FIXED_VOL : parseFloat(sizeSelect.value);
+    state.location = newLoc;
+    state.blockX = POS[newLoc].x;
+    state.blockY = POS[newLoc].y;
+    state.targetWater = (newLoc === "cylinder") ? (INITIAL_WATER + state.volume) : INITIAL_WATER;
+    resultArea.style.display = "none";
+  }
+
+  matSelect.addEventListener("change", () => setLocation("table"));
+  sizeSelect.addEventListener("change", () => setLocation("table"));
+  document.getElementById("btnScale").addEventListener("click", () => setLocation("scale"));
+  document.getElementById("btnCylinder").addEventListener("click", () => setLocation("cylinder"));
+  document.getElementById("btnReset").addEventListener("click", () => {
+    setLocation("table");
+    clearInputs();
+  });
+
+  function getCanvasCoords(e) {
+    const rect = labCanvas.getBoundingClientRect();
+    const scaleX = labCanvas.width / rect.width;
+    const scaleY = labCanvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function isPointOnBlock(px, py) {
+    const size = getBlockSize();
+    const pad = 12;
+    return (
+      px >= state.blockX - size / 2 - pad &&
+      px <= state.blockX + size / 2 + pad &&
+      py >= state.blockY - size - pad &&
+      py <= state.blockY + pad
+    );
+  }
+
+  function detectDropZone(cx, cy) {
+    if (cx >= 175 && cx <= 305 && cy >= 140 && cy <= 265) {
+      return "scale";
+    }
+    if (cx >= 355 && cx <= 465 && cy >= 20 && cy <= 290) {
+      return "cylinder";
+    }
+    if (cx >= 20 && cx <= 150 && cy >= 180 && cy <= 300) {
+      return "table";
+    }
+    return null;
+  }
+
+  labCanvas.addEventListener("pointerdown", (e) => {
+    const pt = getCanvasCoords(e);
+    state.pointerX = pt.x;
+    state.pointerY = pt.y;
+
+    if (isPointOnBlock(pt.x, pt.y)) {
+      state.isDragging = true;
+      state.dragOffsetX = pt.x - state.blockX;
+      state.dragOffsetY = pt.y - state.blockY;
+      state.location = "dragging";
+      state.targetWater = INITIAL_WATER;
+      labCanvas.classList.add("dragging");
+      labCanvas.setPointerCapture(e.pointerId);
+    }
+  });
+
+  labCanvas.addEventListener("pointermove", (e) => {
+    const pt = getCanvasCoords(e);
+    state.pointerX = pt.x;
+    state.pointerY = pt.y;
+
+    if (!state.isDragging) {
+      state.isHoveringBlock = isPointOnBlock(pt.x, pt.y);
+      if (state.isHoveringBlock) {
+        labCanvas.classList.add("can-grab");
+      } else {
+        labCanvas.classList.remove("can-grab");
+      }
+      return;
+    }
+
+    const size = getBlockSize();
+    state.blockX = Math.max(size / 2 + 5, Math.min(labCanvas.width - size / 2 - 5, pt.x - state.dragOffsetX));
+    state.blockY = Math.max(size + 26, Math.min(labCanvas.height - 5, pt.y - state.dragOffsetY));
+
+    const centerY = state.blockY - size / 2;
+    state.hoverZone = detectDropZone(state.blockX, centerY);
+  });
+
+  function endDrag(e) {
+    if (!state.isDragging) return;
+    state.isDragging = false;
+    labCanvas.classList.remove("dragging");
+    if (e && e.pointerId) {
+      labCanvas.releasePointerCapture(e.pointerId);
+    }
+
+    const dest = state.hoverZone || "table";
+    state.hoverZone = null;
+    setLocation(dest);
+  }
+
+  labCanvas.addEventListener("pointerup", endDrag);
+  labCanvas.addEventListener("pointercancel", endDrag);
+  labCanvas.addEventListener("pointerleave", () => {
+    state.isHoveringBlock = false;
+    labCanvas.classList.remove("can-grab");
+  });
+
+  // 答え合わせ
+  document.getElementById("btnCheck").addEventListener("click", () => {
+    const uMass = parseFloat(inMassEl.value);
+    const uAfter = parseFloat(inVolAfterEl.value);
+    const uObj = parseFloat(inVolObjEl.value);
+    const uDens = parseFloat(inDensityEl.value);
+
+    const trueMass = getMass();
+    const trueAfter = INITIAL_WATER + state.volume;
+    const trueObj = state.volume;
+    const trueDens = Math.round((trueMass / trueObj) * 100) / 100;
+    const mat = materials[state.matKey];
+
+    if (isNaN(uMass) || isNaN(uAfter) || isNaN(uObj) || isNaN(uDens)) {
+      resultArea.className = "result-area result-ng";
+      resultArea.innerHTML = "1・3・4・6のすべての項目に数値を入力してから「答え合わせ」を押してね！";
+      resultArea.style.display = "block";
+      return;
+    }
+
+    const okMass = Math.abs(uMass - trueMass) <= 0.2;
+    const okAfter = Math.abs(uAfter - trueAfter) <= 0.2;
+    const okObj = Math.abs(uObj - trueObj) <= 0.2;
+    const okDens = Math.abs(uDens - trueDens) <= 0.05;
+
+    if (okMass && okAfter && okObj && okDens) {
+      resultArea.className = "result-area result-ok";
+      resultArea.innerHTML = `<strong>🎉 大正解！完璧です！</strong><br>
+        式：${trueMass.toFixed(1)} g ÷ ${trueObj.toFixed(1)} cm³ ＝ <strong>${trueDens.toFixed(2)} g/cm³</strong><br>
+        表の密度と比べると、正体は<strong>「${mat.realName}」</strong>だとわかるね！`;
+    } else {
+      let hints = [];
+      if (!okMass) hints.push(`・1番：質量は電子てんびんにのせて確認しよう（正解：${trueMass.toFixed(1)} g）`);
+      if (!okAfter) hints.push(`・3番：入れた後の水面の目盛りを拡大図でよく見よう（正解：${trueAfter.toFixed(1)} mL）`);
+      if (!okObj) hints.push(`・4番：物体の体積は「入れた後(${trueAfter.toFixed(1)}) − 入れる前(20.0)」だよ（正解：${trueObj.toFixed(1)} cm³）`);
+      if (!okDens) hints.push(`・6番：5番に並んだ「質量 ÷ 体積」を計算しよう（正解：${trueDens.toFixed(2)} g/cm³）`);
+      resultArea.className = "result-area result-ng";
+      resultArea.innerHTML = `<strong>惜しい！ここを見直してみよう：</strong><br>${hints.join("<br>")}`;
+    }
+    resultArea.style.display = "block";
+  });
+
+  function drawObject(x, y, mat) {
+    const size = getBlockSize();
+    ctx.save();
+    if (state.isDragging) {
+      ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 6;
+    }
+
+    if (mat.shape === "medal") {
+      const r = size / 2;
+      const cy = y - r;
+
+      ctx.strokeStyle = "#e74c3c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 5, cy - r + 2);
+      ctx.lineTo(x - 8, cy - r - 6);
+      ctx.moveTo(x + 5, cy - r + 2);
+      ctx.lineTo(x + 8, cy - r - 6);
+      ctx.stroke();
+
+      ctx.fillStyle = mat.color;
+      ctx.strokeStyle = mat.stroke;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowColor = "transparent";
+      ctx.strokeStyle = "#85929e";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, cy, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = mat.color;
+      ctx.strokeStyle = mat.stroke;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - size / 2, y - size, size, size, 4);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.shadowColor = "transparent";
+
+    const labelText = mat.name;
+    ctx.font = "bold 12px sans-serif";
+    const textW = ctx.measureText(labelText).width;
+    const badgeW = textW + 12;
+    const badgeH = 20;
+    const badgeX = x - badgeW / 2;
+    const badgeY = y - size - badgeH - 8;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#1a252f";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#1a252f";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(labelText, x, badgeY + badgeH / 2 + 1);
+
+    ctx.restore();
+  }
+
+  function drawHandCursor(x, y, isGrabbing) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.strokeStyle = "#111111";
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.fillStyle = isGrabbing ? "#ffd59e" : "#ffe6c7";
+
+    ctx.beginPath();
+    if (isGrabbing) {
+      ctx.roundRect(-10, -8, 20, 18, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, -8); ctx.lineTo(-5, 0);
+      ctx.moveTo(0, -8);  ctx.lineTo(0, 0);
+      ctx.moveTo(5, -8);  ctx.lineTo(5, 0);
+      ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+      ctx.stroke();
+    } else {
+      ctx.roundRect(-9, -2, 18, 13, 5);
+      ctx.fill();
+      ctx.stroke();
+      const fingers = [-7, -2.5, 2, 6.5];
+      fingers.forEach((fx) => {
+        ctx.beginPath();
+        ctx.roundRect(fx - 2, -12, 4, 11, 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.roundRect(-13, 0, 5, 8, 2.5);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawDropGuides() {
+    if (!state.isDragging) return;
+
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2;
+
+    const isScaleHover = (state.hoverZone === "scale");
+    ctx.strokeStyle = isScaleHover ? "#27ae60" : "#7f8c8d";
+    ctx.fillStyle = isScaleHover ? "rgba(39, 174, 96, 0.15)" : "rgba(127, 140, 141, 0.06)";
+    ctx.beginPath();
+    ctx.roundRect(180, 165, 120, 65, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isScaleHover ? "#1e8449" : "#333";
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("てんびんにのせる", 240, 158);
+
+    const isCylHover = (state.hoverZone === "cylinder");
+    ctx.strokeStyle = isCylHover ? "#2980b9" : "#7f8c8d";
+    ctx.fillStyle = isCylHover ? "rgba(41, 128, 185, 0.15)" : "rgba(127, 140, 141, 0.06)";
+    ctx.beginPath();
+    ctx.roundRect(370, 35, 80, 245, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = isCylHover ? "#1f618d" : "#333";
+    ctx.fillText("水に入れる", 410, 28);
+
+    ctx.restore();
+  }
+
+  function drawLab() {
+    ctx.clearRect(0, 0, labCanvas.width, labCanvas.height);
+
+    ctx.fillStyle = "#d5dbdb";
+    ctx.fillRect(0, 290, labCanvas.width, 50);
+    ctx.strokeStyle = "#aeb6bf";
+    ctx.beginPath();
+    ctx.moveTo(0, 290);
+    ctx.lineTo(labCanvas.width, 290);
+    ctx.stroke();
+
+    drawDropGuides();
+
+    // 1. 電子てんびん
+    const scaleX = 240, scaleY = 290;
+    ctx.fillStyle = "#95a5a6";
+    ctx.fillRect(scaleX - 55, scaleY - 58, 110, 8);
+    ctx.fillStyle = "#7f8c8d";
+    ctx.fillRect(scaleX - 15, scaleY - 50, 30, 10);
+    ctx.fillStyle = "#ecf0f1";
+    ctx.strokeStyle = "#bdc3c7";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(scaleX - 65, scaleY - 40, 130, 40, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#1e272e";
+    ctx.fillRect(scaleX - 45, scaleY - 30, 90, 22);
+    ctx.fillStyle = "#2ecc71";
+    ctx.font = "bold 15px monospace";
+    ctx.textAlign = "right";
+    const dispMass = (state.location === "scale") ? getMass().toFixed(1) : "0.0";
+    ctx.fillText(dispMass + " g", scaleX + 38, scaleY - 14);
+
+    // 2. 50mL メスシリンダー
+    const cylX = 410, cylBottom = 282, cylW = 56, cylH = 230;
+    const cylTop = cylBottom - cylH;
+
+    const usableH = cylH - 20;
+    const waterH = (state.currentWater / MAX_CYLINDER_VOL) * usableH;
+    const waterY = cylBottom - waterH;
+    ctx.fillStyle = "rgba(52, 152, 219, 0.35)";
+    ctx.fillRect(cylX - cylW / 2 + 2, waterY, cylW - 4, waterH);
+
+    ctx.strokeStyle = "#2980b9";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cylX - cylW / 2 + 2, waterY);
+    ctx.quadraticCurveTo(cylX, waterY + 4, cylX + cylW / 2 - 2, waterY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#5d6d7e";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(cylX - cylW / 2, cylTop, cylW, cylH);
+    ctx.fillStyle = "#85929e";
+    ctx.fillRect(cylX - 42, cylBottom, 84, 8);
+
+    ctx.fillStyle = "#2c3e50";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "left";
+    for (let v = 5; v <= MAX_CYLINDER_VOL; v += 5) {
+      const y = cylBottom - (v / MAX_CYLINDER_VOL) * usableH;
+      const isTen = (v % 10 === 0);
+      ctx.beginPath();
+      ctx.moveTo(cylX - cylW / 2, y);
+      ctx.lineTo(cylX - cylW / 2 + (isTen ? 13 : 7), y);
+      ctx.stroke();
+      if (isTen) {
+        ctx.fillText(v + "mL", cylX - cylW / 2 + 15, y + 3);
+      }
+    }
+
+    // 3. 物体とラベル
+    ctx.fillStyle = "#555";
+    ctx.font = "12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("作業台（ここに戻す）", POS.table.x, 310);
+
+    const mat = materials[state.matKey];
+    drawObject(state.blockX, state.blockY, mat);
+
+    // 4. 黒輪郭のハンドアイコン
+    if (state.isDragging || state.isHoveringBlock) {
+      drawHandCursor(state.pointerX, state.pointerY, state.isDragging);
+    }
+  }
+
+  function drawZoom() {
+    const w = zoomCanvas.width, h = zoomCanvas.height;
+    zCtx.clearRect(0, 0, w, h);
+
+    const centerVal = state.currentWater;
+    const pxPerUnit = 16;
+    const midY = h / 2;
+
+    zCtx.fillStyle = "rgba(52, 152, 219, 0.25)";
+    zCtx.fillRect(20, midY, w - 40, h - midY);
+
+    zCtx.strokeStyle = "#1f618d";
+    zCtx.lineWidth = 2.5;
+    zCtx.beginPath();
+    zCtx.moveTo(20, midY - 4);
+    zCtx.quadraticCurveTo(w / 2, midY + 3, w - 20, midY - 4);
+    zCtx.stroke();
+
+    zCtx.strokeStyle = "#e74c3c";
+    zCtx.lineWidth = 1;
+    zCtx.setLineDash([4, 3]);
+    zCtx.beginPath();
+    zCtx.moveTo(10, midY);
+    zCtx.lineTo(w - 10, midY);
+    zCtx.stroke();
+    zCtx.setLineDash([]);
+
+    const minV = Math.floor(centerVal - 4);
+    const maxV = Math.ceil(centerVal + 4);
+    zCtx.strokeStyle = "#2c3e50";
+    zCtx.fillStyle = "#2c3e50";
+    zCtx.font = "bold 12px sans-serif";
+    zCtx.textAlign = "left";
+
+    for (let v = minV; v <= maxV; v++) {
+      if (v < 0 || v > MAX_CYLINDER_VOL) continue;
+      const y = midY - (v - centerVal) * pxPerUnit;
+      const isMajor = (v % 10 === 0);
+      const isMid = (v % 5 === 0);
+      const tickW = isMajor ? 34 : (isMid ? 24 : 15);
+
+      zCtx.lineWidth = isMajor ? 2 : 1.2;
+      zCtx.beginPath();
+      zCtx.moveTo(20, y);
+      zCtx.lineTo(20 + tickW, y);
+      zCtx.stroke();
+
+      if (isMajor || isMid) {
+        zCtx.fillText(v + " mL", 20 + tickW + 6, y + 4);
+      }
+    }
+
+    zCtx.strokeStyle = "#7f8c8d";
+    zCtx.lineWidth = 2;
+    zCtx.strokeRect(20, 0, w - 40, h);
+  }
+
+  function animate() {
+    const diff = state.targetWater - state.currentWater;
+    if (Math.abs(diff) > 0.05) {
+      state.currentWater += diff * 0.15;
+    } else {
+      state.currentWater = state.targetWater;
+    }
+    drawLab();
+    drawZoom();
+    requestAnimationFrame(animate);
+  }
+
+  switchMode("lab");
+  animate();
+})();
+</script>
+</body>
+</html>
