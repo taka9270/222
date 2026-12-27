@@ -2,72 +2,69 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1年生 物質</title>
+  <title>物質 | １年生 | 中学の理科</title>
   <style>
-    /* トップページと全く同じデザイン設定 */
     body {
-      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-      background-color: #f0f7ff;
-      color: #333;
-      margin: 0;
+      background-color: #e0f7fa; /* 背景色（薄い水色） */
+      color: #333333;            /* 文字の色 */
+      font-size: 18px;           /* 本文の文字の大きさ */
+      line-height: 1.6;
       padding: 20px;
-      text-align: center;
-    }
-    .container {
-      max-width: 600px;
-      margin: 0 auto;
     }
     h1 {
-      color: #0056b3;
-      font-size: 24px;
-      margin-bottom: 30px;
-      border-bottom: 3px solid #0056b3;
-      padding-bottom: 10px;
+      font-size: 32px;
+      color: #005b96;
+      border-bottom: 2px solid #005b96;
+      padding-bottom: 8px;
     }
-    .btn {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      background-color: #007bff;
+    /* パンくずリスト */
+    .breadcrumb {
+      font-size: 14px;
+      color: #555555;
+      margin-bottom: 10px;
+    }
+    .breadcrumb a {
+      color: #005b96;
+    }
+    /* 押しやすい青いボタン */
+    .menu-link {
+      display: inline-block;
+      background-color: #0077b6;
       color: #ffffff;
       text-decoration: none;
-      font-size: 18px;
+      padding: 12px 24px;
+      border-radius: 8px;
       font-weight: bold;
-      padding: 18px;
-      margin-bottom: 15px;
-      border-radius: 10px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      transition: background-color 0.2s, transform 0.1s;
+      margin: 10px 10px 10px 0;
     }
-    .btn:hover {
-      background-color: #0056b3;
+    .menu-link:hover {
+      background-color: #005b96;
     }
-    .btn:active {
-      transform: translateY(2px);
-    }
-    /* 「戻る」ボタンだけ少し落ち着いたグレーにしています */
-    .btn-back {
-      background-color: #6c757d;
+    /* 戻るリンク */
+    .back-link {
       margin-top: 30px;
-      font-size: 16px;
-      padding: 14px;
     }
-    .btn-back:hover {
-      background-color: #545b62;
+    .back-link a {
+      color: #005b96;
+      text-decoration: none;
+      font-weight: bold;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>1年生 物質</h1>
-    
-    <!-- シミュレーターへのリンク -->
-    <a href="mitsudo.html" class="btn">密度の計算</a>
-    <a href="mitsudo.jikken.html" class="btn">密度の実験方法</a>
 
-    <!-- トップページに戻るボタン -->
-    <a href="index.html" class="btn btn-back">← トップページに戻る</a>
+  <div class="breadcrumb">
+    <a href="index.html">中学の理科</a> ＞ <a href="grade1.html">１年生</a> ＞ 物質
   </div>
+
+  <h1>物質（１年生）</h1>
+  <p>学習したい項目を選ぼう！</p>
+
+  <!-- 各シミュレーターへのボタン -->
+  <a href="mitudo.html" class="menu-link">密度の計算</a>
+  <a href="mitsudo_jikken.html" class="menu-link">密度の実験方法</a>
+
+  <p class="back-link"><a href="grade1.html">← １年生のページに戻る</a></p>
+
 </body>
 </html>
